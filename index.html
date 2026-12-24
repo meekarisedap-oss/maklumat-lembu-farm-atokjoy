@@ -9,6 +9,18 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script>
+    // Konfigurasi awan (isi dari Firebase Console -> Project settings -> Your apps -> Web)
+    window.FARM_CLOUD_CONFIG = {
+      apiKey: '',
+      authDomain: '',
+      projectId: '',
+      storageBucket: '',
+      messagingSenderId: '',
+      appId: ''
+    };
+    window.FARM_APP_ID = 'farm-atok-joe-2027';
+  </script>
+  <script>
     tailwind.config = {
       theme: {
         extend: {
@@ -282,6 +294,10 @@
         <div class="flex items-center justify-between">
           <span class="text-gray-300">Peranan</span>
           <span id="role-badge" class="px-2 py-0.5 rounded-full bg-gold-500 text-forest-900 font-bold text-[10px]">PENTADBIR</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-gray-300">Cloud Sync</span>
+          <span id="cloud-badge" class="px-2 py-0.5 rounded-full bg-gray-700 text-gray-200 font-semibold text-[10px]">Lokal</span>
         </div>
         <button id="logout-btn" type="button" onclick="window.logoutApp()" class="w-full py-2.5 px-3 bg-red-700 hover:bg-red-600 text-white font-bold rounded-xl border border-red-500/50 shadow transition flex items-center justify-center gap-1.5 cursor-pointer">
           <i class="fa-solid fa-right-from-bracket"></i> Log Keluar
@@ -732,6 +748,7 @@
       'use strict';
 
       var STORAGE_KEY = 'farm_atok_joe_pro_2027_v2';
+      var cloudState = { enabled: false, db: null, docRef: null, user: null, syncing: false };
       var db = {
         role: 'PENTADBIR',
         user: 'Atok Joe',
@@ -791,6 +808,96 @@
       function saveDB() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
         catch (err) { toast('Penyimpanan penuh.'); }
+        pushCloudDB();
+      }
+
+      function setCloudBadge(text, cls) {
+        var el = document.getElementById('cloud-badge');
+        if (!el) return;
+        el.textContent = text;
+        el.className = 'px-2 py-0.5 rounded-full font-semibold text-[10px] ' + cls;
+      }
+
+      async function pushCloudDB() {
+        if (!cloudState.enabled || !cloudState.docRef || !cloudState.user || cloudState.syncing) return;
+        try {
+          var fs = window._farmFirestore;
+          await fs.setDoc(cloudState.docRef, {
+            payload: JSON.stringify({
+              breeds: db.breeds,
+              cattle: db.cattle,
+              expenses: db.expenses,
+              sales: db.sales,
+              phones: db.phones,
+              logo: db.logo
+            }),
+            updatedBy: db.user || 'Atok Joe',
+            updatedAt: Date.now()
+          }, { merge: true });
+        } catch (err) {
+          console.warn('Gagal hantar ke awan:', err);
+        }
+      }
+
+      async function initCloudSync() {
+        var cfg = window.FARM_CLOUD_CONFIG || {};
+        if (!cfg.apiKey || !cfg.projectId) {
+          setCloudBadge('Lokal', 'bg-gray-700 text-gray-200');
+          return;
+        }
+        try {
+          setCloudBadge('Menyambung...', 'bg-amber-500 text-forest-900');
+          var appMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
+          var authMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
+          var fsMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+
+          var app = appMod.initializeApp(cfg);
+          var auth = authMod.getAuth(app);
+          var firestore = fsMod.getFirestore(app);
+          window._farmFirestore = fsMod;
+
+          var cred = (typeof __initial_auth_token !== 'undefined' && __initial_auth_token)
+            ? await authMod.signInWithCustomToken(auth, __initial_auth_token)
+            : await authMod.signInAnonymously(auth);
+
+          var user = cred.user;
+          if (!user) return;
+
+          var appId = (typeof __app_id !== 'undefined' && __app_id) ? __app_id : (window.FARM_APP_ID || 'farm-atok-joe-2027');
+          var docRef = fsMod.doc(firestore, 'artifacts', appId, 'public', 'data', 'farm_state', 'main');
+
+          cloudState = { enabled: true, db: firestore, docRef: docRef, user: user, syncing: false };
+          setCloudBadge('Aktif', 'bg-emerald-500 text-forest-900');
+
+          fsMod.onSnapshot(docRef, function (snap) {
+            if (!snap.exists()) {
+              if (db.cattle.length) pushCloudDB();
+              return;
+            }
+            var data = snap.data() || {};
+            if (!data.payload) return;
+            try {
+              var parsed = JSON.parse(data.payload);
+              cloudState.syncing = true;
+              db = Object.assign(db, parsed);
+              if (Array.isArray(db.cattle)) {
+                db.cattle.forEach(function (x) { x.status = normStatus(x.status); });
+              }
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+              window.renderAll();
+            } catch (e) {
+              console.warn('Ralat baca data awan:', e);
+            } finally {
+              cloudState.syncing = false;
+            }
+          }, function (err) {
+            console.warn('Ralat onSnapshot:', err);
+            setCloudBadge('Ralat', 'bg-red-600 text-white');
+          });
+        } catch (err) {
+          console.warn('Cloud sync tidak aktif:', err);
+          setCloudBadge('Lokal', 'bg-gray-700 text-gray-200');
+        }
       }
 
       function ageInfo(dob) {
@@ -1275,7 +1382,7 @@
       };
 
       document.addEventListener('DOMContentLoaded', function () {
-        loadDB(); applyLogos();
+        loadDB(); applyLogos(); initCloudSync();
         var sidebar = document.getElementById('sidebar');
         if (sidebar) sidebar.addEventListener('click', function (e) { var btn = e.target.closest('button[data-tab]'); if (btn && btn.dataset.tab) window.switchTab(btn.dataset.tab, btn); });
       });
