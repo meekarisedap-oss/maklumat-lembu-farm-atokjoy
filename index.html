@@ -1,1 +1,1285 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FARM @ ATOK JOE – LIVESTOCK PRO 2027</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            forest: { 50: '#F4F6F5', 100: '#E8EFEA', 700: '#2D6A4F', 800: '#1F513D', 900: '#1B4332' },
+            gold: { 50: '#FDF9EE', 100: '#FBF5E6', 500: '#D4AF37', 600: '#B8921E' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #F4F6F5; color: #1F2937; }
+    .drawer-transition { transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+    .card-surface { background: #FFFFFF; border: 1px solid #E2E8E5; box-shadow: 0 2px 8px rgba(27, 67, 50, 0.04); }
+    .card-surface:hover { border-color: rgba(212, 175, 55, 0.7); box-shadow: 0 8px 20px rgba(27, 67, 50, 0.08); }
+    .hero-banner { background: linear-gradient(125deg, #1B4332 0%, #2D6A4F 100%); }
+    #sidebar { z-index: 40; pointer-events: auto !important; }
+    @media (min-width: 1024px) {
+      #sidebar { position: relative !important; transform: none !important; }
+      #sidebar-backdrop { display: none !important; }
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area { position: fixed; inset: 0; background: #FFFFFF; padding: 24px; z-index: 9999; display: block !important; }
+    }
+  </style>
+</head>
+<body class="antialiased overflow-x-hidden">
 
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-[90] bg-forest-900 text-white px-4 py-2.5 rounded-xl shadow-xl border-l-4 border-gold-500 text-xs sm:text-sm font-semibold"></div>
+
+  <!-- 1. SKRIN LOG MASUK -->
+  <div id="login-screen" class="relative min-h-screen flex items-center justify-center p-4 sm:p-6 overflow-hidden bg-gradient-to-br from-[#0b2b1d] via-[#0f3826] to-[#14452f]">
+    <div class="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-gold-500/15 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-28 -right-20 h-96 w-96 rounded-full bg-emerald-500/10 blur-3xl"></div>
+    <div class="pointer-events-none absolute inset-0 opacity-[0.07]" style="background-image: radial-gradient(#D4AF37 1px, transparent 1px); background-size: 26px 26px;"></div>
+
+    <div class="relative z-10 w-full max-w-4xl grid grid-cols-1 md:grid-cols-12 rounded-3xl overflow-hidden shadow-[0_25px_70px_rgba(0,0,0,0.45)] border border-gold-500/30 bg-white/95 backdrop-blur-md">
+      <div class="md:col-span-5 relative p-7 sm:p-9 bg-gradient-to-br from-forest-900 via-forest-800 to-[#14452f] text-white flex flex-col justify-between overflow-hidden">
+        <div class="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full border border-gold-500/20"></div>
+        <div class="relative z-10 space-y-5">
+          <div class="flex items-center gap-3">
+            <img id="login-logo-img" src="" alt="Logo" class="h-14 w-14 object-contain rounded-2xl border-2 border-gold-500 bg-white hidden shadow-lg flex-shrink-0" onerror="this.classList.add('hidden')" />
+            <div id="login-logo-ph" class="h-14 w-14 rounded-2xl bg-forest-900/80 text-gold-500 flex items-center justify-center text-2xl border-2 border-gold-500 shadow-lg flex-shrink-0">
+              <i class="fa-solid fa-cow"></i>
+            </div>
+            <div>
+              <h1 class="font-extrabold text-lg tracking-tight leading-tight text-white">FARM @ ATOK JOE</h1>
+              <p class="text-[11px] text-gold-500 font-bold tracking-widest uppercase">LIVESTOCK PRO 2027</p>
+            </div>
+          </div>
+
+          <div class="pt-3 space-y-2">
+            <h2 class="text-xl sm:text-2xl font-extrabold leading-snug text-white">Sistem Pengurusan Ternakan Pintar</h2>
+            <p class="text-xs text-gray-200/90 leading-relaxed">Pantau rekod lembu, kelahiran, vaksinasi, senarai pemilik, surat jual beli, serta aliran tunai ladang secara masa nyata.</p>
+          </div>
+
+          <div class="space-y-2.5 pt-2 text-xs text-gray-100">
+            <div class="flex items-center gap-2.5 bg-white/10 rounded-xl px-3.5 py-2.5 border border-white/10">
+              <i class="fa-solid fa-chart-line text-gold-500 w-4 text-center"></i>
+              <span>Dashboard &amp; Carta Analitik Automatik</span>
+            </div>
+            <div class="flex items-center gap-2.5 bg-white/10 rounded-xl px-3.5 py-2.5 border border-white/10">
+              <i class="fa-solid fa-file-signature text-gold-500 w-4 text-center"></i>
+              <span>Surat Jual Beli &amp; Tandatangan Digital</span>
+            </div>
+            <div class="flex items-center gap-2.5 bg-white/10 rounded-xl px-3.5 py-2.5 border border-white/10">
+              <i class="fa-brands fa-whatsapp text-gold-500 w-4 text-center"></i>
+              <span>Laporan Pemilik &amp; Notifikasi WhatsApp</span>
+            </div>
+          </div>
+        </div>
+        <div class="relative z-10 mt-6 pt-4 border-t border-white/15 flex items-center justify-between text-[11px] text-gray-300">
+          <span class="flex items-center gap-1.5"><i class="fa-solid fa-shield-halved text-gold-500"></i> Akses Selamat</span>
+          <span class="text-gold-500 font-semibold">Versi 2027</span>
+        </div>
+      </div>
+
+      <div class="md:col-span-7 p-7 sm:p-9 flex flex-col justify-between bg-white">
+        <div class="space-y-5">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-100 text-forest-900 text-[10px] font-bold uppercase tracking-wider border border-gold-500/40">
+              <i class="fa-solid fa-lock text-gold-600"></i> Portal Rasmi
+            </span>
+            <h3 class="text-2xl font-extrabold text-forest-900 mt-2.5">Log Masuk ke Sistem</h3>
+            <p class="text-xs text-gray-500 mt-1">Pilih peranan akses dan masukkan nama anda untuk meneruskan.</p>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-2">Pilih Peranan</label>
+              <select id="login-role" class="hidden">
+                <option value="PENTADBIR" selected>PENTADBIR</option>
+                <option value="PENGGUNA">PENGGUNA</option>
+              </select>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button type="button" id="role-card-PENTADBIR" onclick="window.selectLoginRole('PENTADBIR')"
+                  class="role-card text-left p-3.5 rounded-2xl border-2 border-forest-800 bg-forest-50 shadow-sm transition-all flex items-start gap-3">
+                  <div class="h-9 w-9 rounded-xl bg-forest-900 text-gold-500 flex items-center justify-center flex-shrink-0">
+                    <i class="fa-solid fa-user-shield"></i>
+                  </div>
+                  <div>
+                    <div class="text-xs font-extrabold text-forest-900">Pentadbir</div>
+                    <div class="text-[11px] text-gray-500 leading-tight mt-0.5">Akses penuh &amp; pengurusan data</div>
+                  </div>
+                </button>
+                <button type="button" id="role-card-PENGGUNA" onclick="window.selectLoginRole('PENGGUNA')"
+                  class="role-card text-left p-3.5 rounded-2xl border-2 border-gray-200 bg-white hover:border-gold-500/60 transition-all flex items-start gap-3">
+                  <div class="h-9 w-9 rounded-xl bg-gray-100 text-forest-800 flex items-center justify-center flex-shrink-0">
+                    <i class="fa-solid fa-user"></i>
+                  </div>
+                  <div>
+                    <div class="text-xs font-extrabold text-forest-900">Pengguna Biasa</div>
+                    <div class="text-[11px] text-gray-500 leading-tight mt-0.5">Paparan &amp; semakan rekod</div>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label for="login-user" class="block text-xs font-bold text-gray-700 mb-1.5">Nama Pengguna</label>
+              <div class="relative">
+                <i class="fa-solid fa-id-badge text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input id="login-user" type="text" value="Atok Joe" placeholder="Masukkan nama anda..."
+                  class="w-full pl-10 pr-4 py-3 rounded-2xl border border-gray-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-forest-800 transition" />
+              </div>
+            </div>
+
+            <button type="button" onclick="window.loginApp(event)"
+              class="group w-full py-3.5 px-5 bg-gradient-to-r from-forest-900 via-forest-800 to-forest-900 hover:from-forest-800 hover:to-forest-700 text-white font-bold rounded-2xl shadow-lg border border-gold-500/60 transition-all flex items-center justify-center gap-2.5 text-sm">
+              <i class="fa-solid fa-right-to-bracket text-gold-500"></i>
+              <span>Log Masuk ke Sistem</span>
+            </button>
+          </div>
+        </div>
+        <p class="text-[11px] text-center text-gray-400 mt-7 pt-4 border-t border-gray-100">&copy; 2027 FARM @ ATOK JOE. Hak Cipta Terpelihara.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SKRIP KHAS LOG MASUK & FORMAT TARIKH -->
+  <script>
+    window.formatDateDDMMYYYY = function (val) {
+      if (val === undefined || val === null || val === '') return '-';
+      if (val instanceof Date) {
+        if (isNaN(val.getTime())) return '-';
+        return String(val.getDate()).padStart(2, '0') + '/' +
+               String(val.getMonth() + 1).padStart(2, '0') + '/' +
+               val.getFullYear();
+      }
+      var s = String(val).trim();
+      if (!s || s === '-') return '-';
+      var iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (iso) return iso[3] + '/' + iso[2] + '/' + iso[1];
+      var dmy = s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (dmy) return s;
+      var d = new Date(s);
+      if (isNaN(d.getTime())) return s;
+      return String(d.getDate()).padStart(2, '0') + '/' +
+             String(d.getMonth() + 1).padStart(2, '0') + '/' +
+             d.getFullYear();
+    };
+
+    window.selectLoginRole = function (role) {
+      var val = role === 'PENGGUNA' ? 'PENGGUNA' : 'PENTADBIR';
+      var sel = document.getElementById('login-role');
+      if (sel) sel.value = val;
+      var adminCard = document.getElementById('role-card-PENTADBIR');
+      var userCard = document.getElementById('role-card-PENGGUNA');
+      var activeCls = 'role-card text-left p-3.5 rounded-2xl border-2 border-forest-800 bg-forest-50 shadow-sm transition-all flex items-start gap-3';
+      var idleCls = 'role-card text-left p-3.5 rounded-2xl border-2 border-gray-200 bg-white hover:border-gold-500/60 transition-all flex items-start gap-3';
+      if (adminCard) adminCard.className = val === 'PENTADBIR' ? activeCls : idleCls;
+      if (userCard) userCard.className = val === 'PENGGUNA' ? activeCls : idleCls;
+    };
+
+    window.loginApp = function (e) {
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
+      var roleEl = document.getElementById('login-role');
+      var userEl = document.getElementById('login-user');
+      var roleVal = roleEl && roleEl.value ? roleEl.value : 'PENTADBIR';
+      var userVal = userEl && userEl.value.trim() ? userEl.value.trim() : 'Atok Joe';
+
+      var loginScreen = document.getElementById('login-screen');
+      if (loginScreen) {
+        loginScreen.classList.add('hidden');
+        loginScreen.style.setProperty('display', 'none', 'important');
+      }
+      var appShell = document.getElementById('app-shell');
+      if (appShell) {
+        appShell.classList.remove('hidden');
+        appShell.style.setProperty('display', 'flex', 'important');
+      }
+
+      var roleBadge = document.getElementById('role-badge');
+      if (roleBadge) roleBadge.textContent = roleVal;
+      var headerUser = document.getElementById('header-user');
+      if (headerUser) headerUser.textContent = userVal;
+      var datePill = document.getElementById('date-pill');
+      if (datePill) datePill.textContent = window.formatDateDDMMYYYY(new Date());
+
+      document.querySelectorAll('.admin-only').forEach(function (el) {
+        el.style.display = roleVal === 'PENTADBIR' ? '' : 'none';
+      });
+
+      try {
+        if (typeof window.onLoginSuccessSync === 'function') window.onLoginSuccessSync(roleVal, userVal);
+        if (typeof window.renderAll === 'function') window.renderAll();
+        if (typeof window.switchTab === 'function') window.switchTab('dashboard');
+      } catch (err) {
+        console.error('Ralat selepas log masuk:', err);
+      }
+    };
+  </script>
+
+  <!-- 2. MAIN APP SHELL -->
+  <div id="app-shell" class="hidden min-h-screen w-full bg-forest-50">
+    <div id="sidebar-backdrop" onclick="window.toggleSidebar(false)" class="hidden fixed inset-0 bg-black/45 z-30 lg:hidden"></div>
+
+    <aside id="sidebar" class="fixed lg:relative top-0 left-0 h-screen lg:h-auto lg:min-h-screen w-60 lg:w-56 bg-forest-900 text-white flex-shrink-0 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 drawer-transition shadow-xl">
+      <div class="overflow-y-auto flex-1">
+        <div class="p-3.5 border-b border-forest-800 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img id="sidebar-logo-img" src="" alt="Logo" class="h-9 w-9 object-contain rounded-full border border-gold-500 hidden bg-white flex-shrink-0" onerror="this.classList.add('hidden')" />
+            <div id="sidebar-logo-ph" class="h-9 w-9 rounded-full bg-forest-800 text-gold-500 flex items-center justify-center text-sm border border-gold-500 flex-shrink-0">
+              <i class="fa-solid fa-cow"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="font-extrabold text-xs text-white truncate">FARM @ ATOK JOE</div>
+              <div class="text-[10px] text-gold-500 font-semibold truncate">LIVESTOCK PRO 2027</div>
+            </div>
+          </div>
+          <button type="button" onclick="window.toggleSidebar(false)" class="lg:hidden text-gray-300 hover:text-white p-1.5"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <nav class="p-2.5 space-y-1 text-xs">
+          <button type="button" data-tab="dashboard" onclick="window.switchTab('dashboard', this)" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-forest-700 text-gold-500 font-semibold text-left transition">
+            <i class="fa-solid fa-chart-pie w-4 text-center"></i> <span>Dashboard Utama</span>
+          </button>
+          <button type="button" data-tab="lembu" onclick="window.switchTab('lembu', this)" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-gray-200 hover:bg-forest-800/80 text-left transition">
+            <i class="fa-solid fa-cow w-4 text-center"></i> <span>Pengurusan Lembu</span>
+          </button>
+          <button type="button" data-tab="anak" onclick="window.switchTab('anak', this)" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-gray-200 hover:bg-forest-800/80 text-left transition">
+            <i class="fa-solid fa-baby w-4 text-center"></i> <span>Anak Lembu</span>
+          </button>
+          <button type="button" data-tab="kematian" onclick="window.switchTab('kematian', this)" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-gray-200 hover:bg-forest-800/80 text-left transition">
+            <i class="fa-solid fa-heart-crack w-4 text-center"></i> <span>Rekod Kematian</span>
+          </button>
+          <button type="button" data-tab="pemilik" onclick="window.switchTab('pemilik', this)" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-gray-200 hover:bg-forest-800/80 text-left transition">
+            <i class="fa-solid fa-users w-4 text-center"></i> <span>Senarai Pemilik</span>
+          </button>
+          <button type="button" data-tab="makanan" onclick="window.switchTab('makanan', this)" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-gray-200 hover:bg-forest-800/80 text-left transition">
+            <i class="fa-solid fa-syringe w-4 text-center"></i> <span>Makanan, Ubat &amp; Vaksin</span>
+          </button>
+          <button type="button" data-tab="jualbeli" onclick="window.switchTab('jualbeli', this)" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-gray-200 hover:bg-forest-800/80 text-left transition">
+            <i class="fa-solid fa-file-signature w-4 text-center"></i> <span>Surat Jual Beli</span>
+          </button>
+          <button type="button" data-tab="kewangan" onclick="window.switchTab('kewangan', this)" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-gray-200 hover:bg-forest-800/80 text-left transition">
+            <i class="fa-solid fa-file-invoice-dollar w-4 text-center"></i> <span>Invois &amp; Kewangan</span>
+          </button>
+          <button type="button" data-tab="tetapan" onclick="window.switchTab('tetapan', this)" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-gray-200 hover:bg-forest-800/80 text-left transition">
+            <i class="fa-solid fa-gear w-4 text-center"></i> <span>Tetapan &amp; CSV</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="p-3 border-t border-forest-800 bg-forest-900/95 text-xs space-y-2 flex-shrink-0 relative z-20">
+        <div class="flex items-center justify-between">
+          <span class="text-gray-300">Peranan</span>
+          <span id="role-badge" class="px-2 py-0.5 rounded-full bg-gold-500 text-forest-900 font-bold text-[10px]">PENTADBIR</span>
+        </div>
+        <button id="logout-btn" type="button" onclick="window.logoutApp()" class="w-full py-2.5 px-3 bg-red-700 hover:bg-red-600 text-white font-bold rounded-xl border border-red-500/50 shadow transition flex items-center justify-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-right-from-bracket"></i> Log Keluar
+        </button>
+      </div>
+    </aside>
+
+    <!-- KANDUNGAN UTAMA -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-white border-b border-gray-200 px-3 sm:px-6 py-3 sticky top-0 z-20 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button type="button" onclick="window.toggleSidebar(true)" class="lg:hidden h-9 w-9 rounded-xl bg-forest-50 text-forest-900 border border-gray-200 flex items-center justify-center flex-shrink-0">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <img id="header-logo-img" src="" alt="Logo" class="h-8 w-8 object-contain rounded-full border border-gold-500 hidden flex-shrink-0" onerror="this.classList.add('hidden')" />
+          <div class="min-w-0">
+            <h2 id="page-title" class="text-sm sm:text-lg font-extrabold text-forest-900 truncate">Dashboard Utama</h2>
+            <p class="text-[11px] text-gray-500 truncate hidden sm:block">FARM @ ATOK JOE – Smart Livestock Management System</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <button type="button" onclick="window.loadDemoData()" class="px-3 py-1.5 bg-gold-100 hover:bg-gold-500 text-forest-900 text-xs font-bold rounded-xl border border-gold-500/70 transition flex items-center gap-1.5">
+            <i class="fa-solid fa-database"></i> <span>Muat Data Contoh</span>
+          </button>
+          <button type="button" onclick="window.logoutApp()" class="px-3 py-1.5 bg-red-50 hover:bg-red-600 text-red-700 hover:text-white text-xs font-bold rounded-xl border border-red-200 transition flex items-center gap-1.5">
+            <i class="fa-solid fa-right-from-bracket"></i> <span class="hidden sm:inline">Log Keluar</span>
+          </button>
+          <span id="date-pill" class="hidden md:inline-block text-xs font-medium text-gray-600 bg-forest-50 px-3 py-1.5 rounded-xl border border-gray-200"></span>
+        </div>
+      </header>
+
+      <main class="flex-1 p-3 sm:p-5 lg:p-6 space-y-5 max-w-[1440px] w-full mx-auto">
+
+        <!-- PANEL: DASHBOARD -->
+        <section id="panel-dashboard" class="tab-panel space-y-5" style="display: block;">
+          <div class="hero-banner text-white rounded-2xl p-4 sm:p-5 border-b-4 border-gold-500 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <div class="text-[10px] uppercase tracking-widest text-gold-500 font-bold">Ringkasan Masa Nyata</div>
+              <h3 class="text-base sm:text-xl font-extrabold mt-0.5">Selamat Datang, <span id="header-user">Atok Joe</span></h3>
+              <p class="text-xs text-gray-100/90 mt-0.5">Klik mana-mana kad angka untuk membuka panel perincian di sebelah kanan.</p>
+            </div>
+            <div class="inline-flex items-center gap-2 text-xs font-semibold bg-white/10 px-3.5 py-2 rounded-xl border border-white/15 self-start sm:self-auto">
+              <i class="fa-solid fa-shield-check text-gold-500"></i> <span>Livestock Pro 2027</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
+            <div onclick="window.openDrawer('all')" class="card-surface cursor-pointer p-4 rounded-2xl border-t-4 border-t-forest-900 transition flex flex-col justify-between min-w-0">
+              <div class="flex items-center justify-between gap-1"><span class="text-xs font-semibold text-gray-600">Jumlah Keseluruhan</span><i class="fa-solid fa-cow text-forest-900 text-sm"></i></div>
+              <div id="kpi-total" class="text-2xl font-extrabold text-forest-900 mt-3 tabular-nums">0</div>
+              <span class="text-[10px] text-forest-700 font-semibold mt-2">Lihat perincian &rarr;</span>
+            </div>
+            <div onclick="window.openDrawer('adult')" class="card-surface cursor-pointer p-4 rounded-2xl border-t-4 border-t-forest-700 transition flex flex-col justify-between min-w-0">
+              <div class="flex items-center justify-between gap-1"><span class="text-xs font-semibold text-gray-600">Lembu Dewasa</span><i class="fa-solid fa-shield-halved text-forest-700 text-sm"></i></div>
+              <div id="kpi-adult" class="text-2xl font-extrabold text-forest-800 mt-3 tabular-nums">0</div>
+              <span class="text-[10px] text-forest-700 font-semibold mt-2">Lihat perincian &rarr;</span>
+            </div>
+            <div onclick="window.openDrawer('calf')" class="card-surface cursor-pointer p-4 rounded-2xl border-t-4 border-t-gold-500 transition flex flex-col justify-between min-w-0">
+              <div class="flex items-center justify-between gap-1"><span class="text-xs font-semibold text-gray-600">Anak Lembu</span><i class="fa-solid fa-baby text-gold-600 text-sm"></i></div>
+              <div id="kpi-calf" class="text-2xl font-extrabold text-gold-600 mt-3 tabular-nums">0</div>
+              <span class="text-[10px] text-forest-700 font-semibold mt-2">Lihat perincian &rarr;</span>
+            </div>
+            <div onclick="window.openDrawer('male')" class="card-surface cursor-pointer p-4 rounded-2xl border-t-4 border-t-blue-600 transition flex flex-col justify-between min-w-0">
+              <div class="flex items-center justify-between gap-1"><span class="text-xs font-semibold text-gray-600">Lembu Jantan</span><i class="fa-solid fa-mars text-blue-600 text-sm"></i></div>
+              <div id="kpi-male" class="text-2xl font-extrabold text-blue-700 mt-3 tabular-nums">0</div>
+              <span class="text-[10px] text-forest-700 font-semibold mt-2">Lihat perincian &rarr;</span>
+            </div>
+            <div onclick="window.openDrawer('female')" class="card-surface cursor-pointer p-4 rounded-2xl border-t-4 border-t-pink-500 transition flex flex-col justify-between min-w-0">
+              <div class="flex items-center justify-between gap-1"><span class="text-xs font-semibold text-gray-600">Lembu Betina</span><i class="fa-solid fa-venus text-pink-500 text-sm"></i></div>
+              <div id="kpi-female" class="text-2xl font-extrabold text-pink-600 mt-3 tabular-nums">0</div>
+              <span class="text-[10px] text-forest-700 font-semibold mt-2">Lihat perincian &rarr;</span>
+            </div>
+            <div onclick="window.openDrawer('alive')" class="card-surface cursor-pointer p-4 rounded-2xl border-t-4 border-t-emerald-600 transition flex flex-col justify-between min-w-0">
+              <div class="flex items-center justify-between gap-1"><span class="text-xs font-semibold text-gray-600">Lembu Hidup</span><i class="fa-solid fa-heart-pulse text-emerald-600 text-sm"></i></div>
+              <div id="kpi-alive" class="text-2xl font-extrabold text-emerald-700 mt-3 tabular-nums">0</div>
+              <span class="text-[10px] text-forest-700 font-semibold mt-2">Lihat perincian &rarr;</span>
+            </div>
+            <div onclick="window.openDrawer('dead')" class="card-surface cursor-pointer p-4 rounded-2xl border-t-4 border-t-red-600 transition flex flex-col justify-between min-w-0">
+              <div class="flex items-center justify-between gap-1"><span class="text-xs font-semibold text-gray-600">Lembu Mati</span><i class="fa-solid fa-heart-crack text-red-600 text-sm"></i></div>
+              <div id="kpi-dead" class="text-2xl font-extrabold text-red-700 mt-3 tabular-nums">0</div>
+              <span class="text-[10px] text-forest-700 font-semibold mt-2">Lihat perincian &rarr;</span>
+            </div>
+            <div onclick="window.openDrawer('sold')" class="card-surface cursor-pointer p-4 rounded-2xl border-t-4 border-t-amber-500 transition flex flex-col justify-between min-w-0">
+              <div class="flex items-center justify-between gap-1"><span class="text-xs font-semibold text-gray-600">Lembu Dijual</span><i class="fa-solid fa-handshake text-amber-500 text-sm"></i></div>
+              <div id="kpi-sold" class="text-2xl font-extrabold text-amber-600 mt-3 tabular-nums">0</div>
+              <span class="text-[10px] text-forest-700 font-semibold mt-2">Lihat perincian &rarr;</span>
+            </div>
+            <div onclick="window.openDrawer('birthYear')" class="card-surface cursor-pointer p-4 rounded-2xl border-t-4 border-t-teal-600 transition flex flex-col justify-between min-w-0">
+              <div class="flex items-center justify-between gap-1"><span class="text-xs font-semibold text-gray-600">Kelahiran Tahun Ini</span><i class="fa-solid fa-calendar-plus text-teal-600 text-sm"></i></div>
+              <div id="kpi-birth" class="text-2xl font-extrabold text-teal-700 mt-3 tabular-nums">0</div>
+              <span class="text-[10px] text-forest-700 font-semibold mt-2">Lihat perincian &rarr;</span>
+            </div>
+            <div onclick="window.openDrawer('expenses')" class="card-surface cursor-pointer p-4 rounded-2xl border-t-4 border-t-purple-600 transition flex flex-col justify-between min-w-0">
+              <div class="flex items-center justify-between gap-1"><span class="text-xs font-semibold text-gray-600">Kos Rawatan &amp; Makanan</span><i class="fa-solid fa-syringe text-purple-600 text-sm"></i></div>
+              <div id="kpi-expenses" class="text-lg sm:text-xl font-extrabold text-purple-700 mt-3 tabular-nums truncate">RM 0.00</div>
+              <span class="text-[10px] text-forest-700 font-semibold mt-2">Lihat perincian &rarr;</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="card-surface p-4 sm:p-5 rounded-2xl">
+              <h3 class="text-sm font-bold text-forest-900 mb-3 flex items-center gap-2"><i class="fa-solid fa-chart-column text-gold-600"></i> Taburan Mengikut Baka</h3>
+              <div class="h-60 w-full relative"><canvas id="chart-breed"></canvas></div>
+            </div>
+            <div class="card-surface p-4 sm:p-5 rounded-2xl">
+              <h3 class="text-sm font-bold text-forest-900 mb-3 flex items-center gap-2"><i class="fa-solid fa-venus-mars text-gold-600"></i> Perbandingan Jantan &amp; Betina</h3>
+              <div class="h-60 w-full relative"><canvas id="chart-gender"></canvas></div>
+            </div>
+            <div class="card-surface p-4 sm:p-5 rounded-2xl">
+              <h3 class="text-sm font-bold text-forest-900 mb-3 flex items-center gap-2"><i class="fa-solid fa-chart-pie text-gold-600"></i> Taburan Mengikut Pemilik</h3>
+              <div class="h-60 w-full relative"><canvas id="chart-owner"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL: PENGURUSAN LEMBU -->
+        <section id="panel-lembu" class="tab-panel hidden space-y-4" style="display: none;">
+          <div class="card-surface p-4 rounded-2xl flex flex-wrap gap-3 items-center justify-between">
+            <div class="flex flex-wrap gap-2 flex-1">
+              <input id="c-search" oninput="window.renderCattle()" type="text" placeholder="Cari ID, Nama, Baka atau Pemilik..." class="px-3 py-2 border rounded-xl text-sm flex-1 min-w-[160px]" />
+              <select id="c-breed" onchange="window.renderCattle()" class="px-3 py-2 border rounded-xl text-sm bg-white"></select>
+              <select id="c-status" onchange="window.renderCattle()" class="px-3 py-2 border rounded-xl text-sm bg-white">
+                <option value="">Semua Status</option>
+                <option value="Hidup">Hidup</option>
+                <option value="Mati">Mati</option>
+                <option value="Dijual">Dijual</option>
+              </select>
+            </div>
+            <button type="button" onclick="window.openCattleModal(-1, false)" class="admin-only px-4 py-2 bg-forest-900 hover:bg-forest-800 text-white text-xs sm:text-sm font-bold rounded-xl flex items-center gap-2">
+              <i class="fa-solid fa-plus"></i> Daftar Lembu
+            </button>
+          </div>
+          <div class="card-surface rounded-2xl overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-forest-900 text-white text-xs uppercase">
+                <tr>
+                  <th class="px-4 py-3">ID &amp; Tag</th>
+                  <th class="px-4 py-3">Nama &amp; Baka</th>
+                  <th class="px-4 py-3">Ibu &amp; Anak</th>
+                  <th class="px-4 py-3">Pemilik</th>
+                  <th class="px-4 py-3">Jantina</th>
+                  <th class="px-4 py-3">Umur Auto</th>
+                  <th class="px-4 py-3">Status</th>
+                  <th class="px-4 py-3 text-right">Tindakan</th>
+                </tr>
+              </thead>
+              <tbody id="cattle-tbody" class="divide-y divide-gray-100"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- PANEL: ANAK LEMBU -->
+        <section id="panel-anak" class="tab-panel hidden space-y-4" style="display: none;">
+          <div class="card-surface p-4 rounded-2xl flex items-center justify-between">
+            <h3 class="font-bold text-forest-900 text-sm sm:text-base">Senarai Anak Lembu (&lt; 1 Tahun)</h3>
+            <button type="button" onclick="window.openCattleModal(-1, true)" class="admin-only px-4 py-2 bg-forest-900 text-white text-xs font-bold rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-plus"></i> Rekod Anak</button>
+          </div>
+          <div class="card-surface rounded-2xl overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-forest-900 text-white text-xs uppercase">
+                <tr><th class="px-4 py-3">ID</th><th class="px-4 py-3">Nama &amp; Ibu</th><th class="px-4 py-3">Tarikh Lahir</th><th class="px-4 py-3">Baka / Jantina</th><th class="px-4 py-3">Pemilik</th><th class="px-4 py-3">Umur</th></tr>
+              </thead>
+              <tbody id="calves-tbody" class="divide-y divide-gray-100"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- PANEL: REKOD KEMATIAN -->
+        <section id="panel-kematian" class="tab-panel hidden space-y-4" style="display: none;">
+          <div class="card-surface p-4 rounded-2xl">
+            <h3 class="font-bold text-red-700 text-sm sm:text-base"><i class="fa-solid fa-heart-crack mr-1"></i> Rekod Kematian Lembu</h3>
+          </div>
+          <div class="card-surface rounded-2xl overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-red-800 text-white text-xs uppercase">
+                <tr><th class="px-4 py-3">ID</th><th class="px-4 py-3">Nama &amp; Baka</th><th class="px-4 py-3">Ibu &amp; Anak</th><th class="px-4 py-3">Pemilik</th><th class="px-4 py-3">Umur</th><th class="px-4 py-3">Catatan / Sebab</th></tr>
+              </thead>
+              <tbody id="deaths-tbody" class="divide-y divide-gray-100"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- PANEL: SENARAI PEMILIK -->
+        <section id="panel-pemilik" class="tab-panel hidden space-y-4" style="display: none;">
+          <div class="card-surface p-4 rounded-2xl flex flex-wrap gap-3 items-center justify-between">
+            <input id="o-search" oninput="window.renderOwners()" type="text" placeholder="Cari pemilik..." class="px-3 py-2 border rounded-xl text-sm flex-1 min-w-[180px]" />
+            <button type="button" onclick="window.printAllOwners()" class="px-4 py-2 bg-forest-900 text-white text-xs font-bold rounded-xl flex items-center gap-2"><i class="fa-solid fa-print"></i> Cetak Semua Pemilik</button>
+          </div>
+          <div id="owners-grid" class="grid grid-cols-1 gap-4"></div>
+        </section>
+
+        <!-- PANEL: MAKANAN, UBAT & VAKSIN -->
+        <section id="panel-makanan" class="tab-panel hidden space-y-4" style="display: none;">
+          <div class="card-surface p-4 rounded-2xl flex flex-wrap gap-3 items-center justify-between">
+            <div>
+              <h3 class="font-bold text-forest-900">Makanan, Ubat &amp; Vaksin</h3>
+              <p class="text-xs text-gray-500">Jumlah Kos: <span id="exp-total" class="font-bold text-purple-700">RM 0.00</span></p>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="window.printExpenses()" class="px-4 py-2 bg-forest-100 text-forest-900 text-xs font-bold rounded-xl border border-forest-700/20 flex items-center gap-1.5"><i class="fa-solid fa-print"></i> Cetak Laporan</button>
+              <button type="button" onclick="window.openExpenseModal()" class="admin-only px-4 py-2 bg-forest-900 text-white text-xs font-bold rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-plus"></i> Tambah</button>
+            </div>
+          </div>
+          <div class="card-surface rounded-2xl overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-forest-900 text-white text-xs uppercase">
+                <tr><th class="px-4 py-3">Tarikh</th><th class="px-4 py-3">Kategori</th><th class="px-4 py-3">Item</th><th class="px-4 py-3">Kuantiti</th><th class="px-4 py-3">Kos (RM)</th><th class="px-4 py-3 text-right">Tindakan</th></tr>
+              </thead>
+              <tbody id="expenses-tbody" class="divide-y divide-gray-100"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- PANEL: SURAT JUAL BELI -->
+        <section id="panel-jualbeli" class="tab-panel hidden space-y-4" style="display: none;">
+          <div class="card-surface p-5 rounded-2xl space-y-4">
+            <h3 class="font-bold text-forest-900 border-b pb-2"><i class="fa-solid fa-file-signature text-gold-600 mr-1.5"></i> Borang Surat Jual Beli Lembu</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Pilih Lembu</label>
+                <select id="s-cattle" onchange="window.syncSaleSeller()" class="w-full px-3 py-2 border rounded-xl bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Tarikh</label>
+                <input id="s-date" type="date" class="w-full px-3 py-2 border rounded-xl" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Harga Jualan (RM)</label>
+                <input id="s-price" type="number" step="0.01" placeholder="0.00" class="w-full px-3 py-2 border rounded-xl" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Nama Penjual</label>
+                <input id="s-seller" type="text" class="w-full px-3 py-2 border rounded-xl" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Nama Pembeli</label>
+                <input id="s-buyer" type="text" class="w-full px-3 py-2 border rounded-xl" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">No. Tel Pembeli (WhatsApp)</label>
+                <input id="s-phone" type="text" placeholder="601xxxxxxxx" class="w-full px-3 py-2 border rounded-xl" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="border rounded-xl p-2.5 bg-gray-50">
+                <div class="flex justify-between text-xs font-semibold mb-1"><span>Tandatangan Penjual</span><button type="button" onclick="window.clearPad('pad-seller')" class="text-red-600">Padam</button></div>
+                <canvas id="pad-seller" width="320" height="100" class="w-full h-24 bg-white border rounded-lg touch-none"></canvas>
+              </div>
+              <div class="border rounded-xl p-2.5 bg-gray-50">
+                <div class="flex justify-between text-xs font-semibold mb-1"><span>Tandatangan Pembeli</span><button type="button" onclick="window.clearPad('pad-buyer')" class="text-red-600">Padam</button></div>
+                <canvas id="pad-buyer" width="320" height="100" class="w-full h-24 bg-white border rounded-lg touch-none"></canvas>
+              </div>
+              <div class="border rounded-xl p-2.5 bg-gray-50">
+                <div class="flex justify-between text-xs font-semibold mb-1"><span>Tandatangan Saksi</span><button type="button" onclick="window.clearPad('pad-witness')" class="text-red-600">Padam</button></div>
+                <canvas id="pad-witness" width="320" height="100" class="w-full h-24 bg-white border rounded-lg touch-none"></canvas>
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <button type="button" onclick="window.saveSale()" class="admin-only px-5 py-2.5 bg-forest-900 hover:bg-forest-800 text-white text-sm font-bold rounded-xl flex items-center gap-2">
+                <i class="fa-solid fa-floppy-disk"></i> Simpan &amp; Tandakan Dijual
+              </button>
+            </div>
+          </div>
+
+          <div class="card-surface rounded-2xl overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-forest-900 text-white text-xs uppercase">
+                <tr><th class="px-4 py-3">Tarikh</th><th class="px-4 py-3">ID Lembu</th><th class="px-4 py-3">Penjual &rarr; Pembeli</th><th class="px-4 py-3">Harga</th><th class="px-4 py-3 text-right">Tindakan</th></tr>
+              </thead>
+              <tbody id="sales-tbody" class="divide-y divide-gray-100"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- PANEL: INVOIS & KEWANGAN -->
+        <section id="panel-kewangan" class="tab-panel hidden space-y-4" style="display: none;">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="card-surface p-4 rounded-2xl border-l-4 border-l-emerald-600">
+              <div class="text-xs font-semibold text-gray-500">Duit Masuk (Jualan Lembu)</div>
+              <div id="fin-in" class="text-2xl font-extrabold text-emerald-700 mt-1">RM 0.00</div>
+            </div>
+            <div class="card-surface p-4 rounded-2xl border-l-4 border-l-red-600">
+              <div class="text-xs font-semibold text-gray-500">Duit Keluar (Makanan, Ubat &amp; Vaksin)</div>
+              <div id="fin-out" class="text-2xl font-extrabold text-red-700 mt-1">RM 0.00</div>
+            </div>
+            <div class="card-surface p-4 rounded-2xl border-l-4 border-l-gold-500">
+              <div class="text-xs font-semibold text-gray-500">Baki Jumlah</div>
+              <div id="fin-bal" class="text-2xl font-extrabold text-forest-900 mt-1">RM 0.00</div>
+            </div>
+          </div>
+          <div class="card-surface p-4 rounded-2xl flex items-center justify-between">
+            <h3 class="font-bold text-forest-900">Penyata Aliran Tunai &amp; Invois</h3>
+            <button type="button" onclick="window.printFinance()" class="px-4 py-2 bg-forest-900 text-white text-xs font-bold rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-print"></i> Cetak Penyata</button>
+          </div>
+          <div class="card-surface rounded-2xl overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-forest-900 text-white text-xs uppercase">
+                <tr><th class="px-4 py-3">Tarikh</th><th class="px-4 py-3">Jenis</th><th class="px-4 py-3">Butiran</th><th class="px-4 py-3 text-right">Masuk</th><th class="px-4 py-3 text-right">Keluar</th></tr>
+              </thead>
+              <tbody id="finance-tbody" class="divide-y divide-gray-100"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- PANEL: TETAPAN & CSV -->
+        <section id="panel-tetapan" class="tab-panel hidden space-y-4" style="display: none;">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="card-surface p-5 rounded-2xl space-y-3">
+              <h3 class="font-bold text-forest-900">Data Contoh Sistem</h3>
+              <p class="text-xs text-gray-500">Muat data contoh untuk ujian atau kosongkan semua rekod semasa.</p>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="window.loadDemoData()" class="px-4 py-2 bg-gold-500 hover:bg-gold-600 text-forest-900 text-xs font-bold rounded-xl">Muat Data Contoh</button>
+                <button type="button" onclick="document.getElementById('clear-modal').classList.remove('hidden')" class="admin-only px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl">Kosongkan Data Contoh</button>
+              </div>
+            </div>
+            <div class="card-surface p-5 rounded-2xl space-y-3">
+              <h3 class="font-bold text-forest-900">Import &amp; Eksport CSV</h3>
+              <div class="flex gap-2 flex-wrap">
+                <button type="button" onclick="window.exportCSV()" class="px-3 py-2 bg-emerald-700 text-white text-xs font-bold rounded-xl"><i class="fa-solid fa-file-csv mr-1"></i> Eksport CSV</button>
+                <button type="button" onclick="window.downloadTemplate()" class="px-3 py-2 bg-gray-100 text-gray-800 text-xs font-bold rounded-xl">Templat CSV</button>
+                <input type="file" accept=".csv" onchange="window.importCSV(event)" class="text-xs border rounded-xl p-1.5 flex-1 min-w-[160px]" />
+              </div>
+            </div>
+            <div class="card-surface p-5 rounded-2xl space-y-3">
+              <h3 class="font-bold text-forest-900">Logo Rasmi Syarikat</h3>
+              <input type="file" accept="image/*" onchange="window.uploadLogo(event)" class="block w-full text-xs border rounded-xl p-2" />
+            </div>
+            <div class="card-surface p-5 rounded-2xl space-y-3">
+              <h3 class="font-bold text-forest-900">Sandaran &amp; Pemulihan (JSON)</h3>
+              <div class="flex gap-2 flex-wrap">
+                <button type="button" onclick="window.backupJSON()" class="px-4 py-2 bg-forest-900 text-white text-xs font-bold rounded-xl">Muat Turun JSON</button>
+                <label class="px-4 py-2 bg-gray-200 text-gray-800 text-xs font-bold rounded-xl cursor-pointer">
+                  Pulihkan <input type="file" accept=".json" onchange="window.restoreJSON(event)" class="hidden" />
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- RIGHT-SIDE KPI DRAWER -->
+  <div id="drawer-overlay" onclick="window.closeDrawer()" class="hidden fixed inset-0 bg-black/40 z-40"></div>
+  <aside id="drawer" class="fixed top-0 right-0 h-screen w-full max-w-md bg-white shadow-2xl z-50 transform translate-x-full drawer-transition flex flex-col">
+    <div class="p-4 bg-forest-900 text-white flex items-center justify-between">
+      <div>
+        <h3 id="drawer-title" class="font-bold text-base">Perincian</h3>
+        <p class="text-[11px] text-gold-500">FARM @ ATOK JOE – LIVESTOCK PRO 2027</p>
+      </div>
+      <button type="button" onclick="window.closeDrawer()" class="h-8 w-8 rounded-full bg-forest-800 hover:bg-red-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="p-3 border-b bg-gray-50 flex flex-wrap gap-2">
+      <input id="drawer-search" oninput="window.renderDrawer()" type="text" placeholder="Cari pantas..." class="flex-1 px-3 py-1.5 border rounded-xl text-xs min-w-[130px]" />
+      <button type="button" onclick="window.printDrawer()" class="px-3 py-1.5 bg-forest-900 text-white text-xs font-bold rounded-xl flex items-center gap-1"><i class="fa-solid fa-print"></i> Cetak</button>
+      <button type="button" onclick="window.openWaModal('')" class="px-3 py-1.5 bg-emerald-600 text-white text-xs font-bold rounded-xl flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
+    </div>
+    <div id="drawer-body" class="flex-1 overflow-y-auto p-4 space-y-2.5 text-sm"></div>
+  </aside>
+
+  <!-- MODAL: CATTLE -->
+  <div id="cattle-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 space-y-3">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 id="cm-title" class="font-bold text-forest-900">Daftar Lembu</h3>
+        <button type="button" onclick="window.closeCattleModal()" class="text-gray-500 hover:text-red-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+        <input id="cm-id" type="text" placeholder="ID (cth: AJ-001)" class="px-3 py-2 border rounded-xl" />
+        <input id="cm-tag" type="text" placeholder="No. Tag" class="px-3 py-2 border rounded-xl" />
+        <input id="cm-name" type="text" placeholder="Nama Lembu" class="px-3 py-2 border rounded-xl" />
+        <input id="cm-owner" type="text" placeholder="Nama Pemilik" class="px-3 py-2 border rounded-xl" />
+        <input id="cm-mother" type="text" placeholder="Nama Ibu Lembu" class="px-3 py-2 border rounded-xl" />
+        <input id="cm-calf" type="text" placeholder="Nama Anak Lembu" class="px-3 py-2 border rounded-xl" />
+        <select id="cm-gender" class="px-3 py-2 border rounded-xl bg-white"><option value="Jantan">Jantan</option><option value="Betina">Betina</option></select>
+        <select id="cm-breed" class="px-3 py-2 border rounded-xl bg-white"></select>
+        <input id="cm-dob" type="date" class="px-3 py-2 border rounded-xl" />
+        <select id="cm-status" class="px-3 py-2 border rounded-xl bg-white"><option value="Hidup">Hidup</option><option value="Mati">Mati</option><option value="Dijual">Dijual</option></select>
+        <input id="cm-vaccine-date" type="date" title="Tarikh Vaksin" class="px-3 py-2 border rounded-xl" />
+        <input id="cm-vaccine-type" type="text" placeholder="Jenis Vaksin (cth: FMD)" class="px-3 py-2 border rounded-xl" />
+        <textarea id="cm-note" placeholder="Catatan / Sebab kematian" class="sm:col-span-2 px-3 py-2 border rounded-xl"></textarea>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="window.closeCattleModal()" class="px-4 py-2 bg-gray-200 rounded-xl text-sm">Batal</button>
+        <button type="button" onclick="window.saveCattle()" class="px-5 py-2 bg-forest-900 text-white rounded-xl text-sm font-bold">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EXPENSE -->
+  <div id="expense-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-5 space-y-3">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-bold text-forest-900">Rekod Makanan, Ubat &amp; Vaksin</h3>
+        <button type="button" onclick="window.closeExpenseModal()" class="text-gray-500"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <input id="em-date" type="date" class="w-full px-3 py-2 border rounded-xl text-sm" />
+      <select id="em-cat" class="w-full px-3 py-2 border rounded-xl text-sm bg-white"><option value="Makanan">Makanan</option><option value="Ubat">Ubat</option><option value="Vaksin">Vaksin</option></select>
+      <input id="em-item" type="text" placeholder="Nama Item" class="w-full px-3 py-2 border rounded-xl text-sm" />
+      <input id="em-qty" type="text" placeholder="Kuantiti" class="w-full px-3 py-2 border rounded-xl text-sm" />
+      <input id="em-cost" type="number" step="0.01" placeholder="Kos (RM)" class="w-full px-3 py-2 border rounded-xl text-sm" />
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="window.closeExpenseModal()" class="px-4 py-2 bg-gray-200 rounded-xl text-sm">Batal</button>
+        <button type="button" onclick="window.saveExpense()" class="px-5 py-2 bg-forest-900 text-white rounded-xl text-sm font-bold">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: WHATSAPP -->
+  <div id="wa-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-5 space-y-3">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-bold text-emerald-700"><i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp Pemilik</h3>
+        <button type="button" onclick="window.closeWaModal()" class="text-gray-500"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <select id="wa-owner" onchange="window.refreshWaPreview()" class="w-full px-3 py-2 border rounded-xl text-sm bg-white"></select>
+      <input id="wa-phone" type="text" placeholder="Contoh: 60123456789 atau 0123456789" class="w-full px-3 py-2 border rounded-xl text-sm" />
+      <p class="text-[11px] text-gray-500">Format automatik: nombor bermula <b>01...</b> akan ditukar ke <b>601...</b></p>
+      <textarea id="wa-msg" rows="5" class="w-full px-3 py-2 border rounded-xl text-xs bg-gray-50"></textarea>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="window.closeWaModal()" class="px-4 py-2 bg-gray-200 rounded-xl text-sm">Batal</button>
+        <button type="button" onclick="window.sendWa()" class="px-5 py-2 bg-emerald-600 text-white rounded-xl text-sm font-bold">Hantar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM CLEAR -->
+  <div id="clear-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-5 text-center space-y-3">
+      <i class="fa-solid fa-triangle-exclamation text-3xl text-red-600"></i>
+      <h3 class="font-bold text-lg">Kosongkan Data Contoh?</h3>
+      <p class="text-xs text-gray-500">Semua rekod lembu, perbelanjaan dan surat jual beli akan dipadam.</p>
+      <div class="flex justify-center gap-2">
+        <button type="button" onclick="document.getElementById('clear-modal').classList.add('hidden')" class="px-4 py-2 bg-gray-200 rounded-xl text-sm">Batal</button>
+        <button type="button" onclick="window.clearDemoData()" class="px-4 py-2 bg-red-600 text-white rounded-xl text-sm font-bold">Kosongkan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="print-area" class="hidden"></div>
+
+  <!-- 3. SATU BLOK JAVASCRIPT BERSIH -->
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'farm_atok_joe_pro_2027_v2';
+      var db = {
+        role: 'PENTADBIR',
+        user: 'Atok Joe',
+        logo: '',
+        breeds: ['Brahman', 'Limousin', 'Charolais', 'Angus', 'Simmental', 'Kedah-Kelantan'],
+        cattle: [],
+        expenses: [],
+        sales: [],
+        phones: {}
+      };
+      var editIdx = -1;
+      var drawerMode = 'all';
+      var charts = { breed: null, gender: null, owner: null };
+
+      function normStatus(v) {
+        var s = String(v || '').trim().toUpperCase();
+        if (s === 'MATI' || s === 'DEAD' || s === 'KORBAN' || s === 'LUPUS') return 'Mati';
+        if (s === 'DIJUAL' || s === 'JUAL' || s === 'SOLD') return 'Dijual';
+        if (s === 'HIDUP' || s === 'ALIVE' || s === 'AKTIF') return 'Hidup';
+        return 'Hidup';
+      }
+
+      function normalizeMYPhone(raw) {
+        var p = String(raw || '').replace(/\D/g, '');
+        if (!p) return '';
+        if (p.indexOf('00') === 0) p = p.slice(2);
+        if (p.indexOf('0') === 0) p = '6' + p;
+        return p;
+      }
+
+      function toast(msg) {
+        var el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(window._ajToastTimer);
+        window._ajToastTimer = setTimeout(function () {
+          el.classList.add('hidden');
+        }, 2800);
+      }
+
+      function loadDB() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              db = Object.assign(db, parsed);
+              if (Array.isArray(db.cattle)) {
+                db.cattle.forEach(function (x) { x.status = normStatus(x.status); });
+              }
+            }
+          }
+        } catch (err) { console.warn('Gagal muat localStorage:', err); }
+      }
+
+      function saveDB() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
+        catch (err) { toast('Penyimpanan penuh.'); }
+      }
+
+      function ageInfo(dob) {
+        if (!dob) return { text: '-', days: 9999 };
+        var s = String(dob).trim();
+        if (!s || s === '-') return { text: '-', days: 9999 };
+        var d;
+        var dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+        var dmyNoSlash = s.match(/^(\d{2})[\/\-]?(\d{2})(\d{4})$/);
+        var ymd = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+        if (dmy) d = new Date(parseInt(dmy[3], 10), parseInt(dmy[2], 10) - 1, parseInt(dmy[1], 10));
+        else if (dmyNoSlash) d = new Date(parseInt(dmyNoSlash[3], 10), parseInt(dmyNoSlash[2], 10) - 1, parseInt(dmyNoSlash[1], 10));
+        else if (ymd) d = new Date(parseInt(ymd[1], 10), parseInt(ymd[2], 10) - 1, parseInt(ymd[3], 10));
+        else d = new Date(s);
+        if (isNaN(d.getTime())) return { text: '-', days: 9999 };
+        var now = new Date();
+        var days = Math.max(0, Math.floor((now - d) / 86400000));
+        var y = now.getFullYear() - d.getFullYear();
+        var m = now.getMonth() - d.getMonth();
+        var dayDiff = now.getDate() - d.getDate();
+        if (dayDiff < 0) { m--; dayDiff += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
+        if (m < 0) { y--; m += 12; }
+        if (y < 0) return { text: '0 Thn 0 Bln 0 Hari', days: 0 };
+        return { text: y + ' Thn ' + m + ' Bln ' + dayDiff + ' Hari', days: days };
+      }
+
+      function applyLogos() {
+        ['login', 'sidebar', 'header'].forEach(function (prefix) {
+          var img = document.getElementById(prefix + '-logo-img');
+          var ph = document.getElementById(prefix + '-logo-ph');
+          if (!img) return;
+          if (db.logo) {
+            img.src = db.logo;
+            img.classList.remove('hidden');
+            if (ph) ph.classList.add('hidden');
+          } else {
+            img.classList.add('hidden');
+            if (ph) ph.classList.remove('hidden');
+          }
+        });
+      }
+
+      window.uploadLogo = function (e) {
+        var f = e && e.target && e.target.files ? e.target.files[0] : null;
+        if (!f) return;
+        var r = new FileReader();
+        r.onload = function (ev) { db.logo = ev.target.result; saveDB(); applyLogos(); toast('Logo dikemas kini.'); };
+        r.readAsDataURL(f);
+      };
+
+      window.toggleSidebar = function (open) {
+        var sb = document.getElementById('sidebar');
+        var bd = document.getElementById('sidebar-backdrop');
+        if (!sb) return;
+        if (open) { sb.classList.remove('-translate-x-full'); if (bd) bd.classList.remove('hidden'); }
+        else { sb.classList.add('-translate-x-full'); if (bd) bd.classList.add('hidden'); }
+      };
+
+      window.onLoginSuccessSync = function (roleVal, userVal) {
+        db.role = roleVal || 'PENTADBIR';
+        db.user = userVal || 'Atok Joe';
+        saveDB();
+      };
+
+      window.logoutApp = function () {
+        var appShell = document.getElementById('app-shell');
+        var loginScreen = document.getElementById('login-screen');
+        if (appShell) { appShell.classList.add('hidden'); appShell.style.setProperty('display', 'none', 'important'); }
+        if (loginScreen) { loginScreen.classList.remove('hidden'); loginScreen.style.setProperty('display', 'flex', 'important'); }
+        try { window.toggleSidebar(false); } catch (e) {}
+      };
+
+      window.switchTab = function (tabId, btnEl) {
+        if (!tabId) return;
+        document.querySelectorAll('.tab-panel').forEach(function (panel) { panel.style.display = 'none'; panel.classList.add('hidden'); });
+        var target = document.getElementById('panel-' + tabId);
+        if (target) { target.classList.remove('hidden'); target.style.display = 'block'; }
+        document.querySelectorAll('.nav-item').forEach(function (b) { b.classList.remove('bg-forest-700', 'text-gold-500', 'font-semibold'); b.classList.add('text-gray-200'); });
+        var activeBtn = btnEl || document.querySelector('#sidebar button[data-tab="' + tabId + '"]');
+        if (activeBtn) {
+          activeBtn.classList.add('bg-forest-700', 'text-gold-500', 'font-semibold');
+          activeBtn.classList.remove('text-gray-200');
+          var titleEl = document.getElementById('page-title');
+          if (titleEl) titleEl.textContent = activeBtn.innerText.trim();
+        }
+        if (window.innerWidth < 1024) window.toggleSidebar(false);
+        try {
+          if (tabId === 'dashboard') window.renderDashboard();
+          else if (tabId === 'lembu') window.renderCattle();
+          else if (tabId === 'anak') window.renderCalves();
+          else if (tabId === 'kematian') window.renderDeaths();
+          else if (tabId === 'pemilik') window.renderOwners();
+          else if (tabId === 'makanan') window.renderExpenses();
+          else if (tabId === 'jualbeli') { window.renderSales(); window.initPads(); }
+          else if (tabId === 'kewangan') window.renderFinance();
+        } catch (err) { console.error('Ralat render tab ' + tabId + ':', err); }
+      };
+
+      window.renderAll = function () {
+        applyLogos();
+        var cb = document.getElementById('c-breed');
+        var cm = document.getElementById('cm-breed');
+        if (cb) cb.innerHTML = '<option value="">Semua Baka</option>' + db.breeds.map(function (b) { return '<option value="' + b + '">' + b + '</option>'; }).join('');
+        if (cm) cm.innerHTML = db.breeds.map(function (b) { return '<option value="' + b + '">' + b + '</option>'; }).join('');
+        window.renderDashboard();
+        window.renderCattle();
+        window.renderCalves();
+        window.renderDeaths();
+        window.renderOwners();
+        window.renderExpenses();
+        window.renderSales();
+        window.renderFinance();
+      };
+
+      window.renderCharts = function () {
+        if (typeof Chart === 'undefined') return;
+        var c = db.cattle;
+        var male = c.filter(function (x) { return x.gender === 'Jantan'; }).length;
+        var female = c.filter(function (x) { return x.gender === 'Betina'; }).length;
+        var bMap = {}, oMap = {};
+        c.forEach(function (x) {
+          var b = x.breed || 'Lain-lain';
+          var o = x.owner || 'Tiada';
+          bMap[b] = (bMap[b] || 0) + 1;
+          oMap[o] = (oMap[o] || 0) + 1;
+        });
+        ['breed', 'gender', 'owner'].forEach(function (k) { if (charts[k]) { try { charts[k].destroy(); } catch (e) {} charts[k] = null; } });
+        var breedCanvas = document.getElementById('chart-breed');
+        if (breedCanvas) charts.breed = new Chart(breedCanvas, { type: 'bar', data: { labels: Object.keys(bMap).length ? Object.keys(bMap) : ['Tiada'], datasets: [{ data: Object.keys(bMap).length ? Object.values(bMap) : [0], backgroundColor: '#1B4332', borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } } });
+        var genderCanvas = document.getElementById('chart-gender');
+        if (genderCanvas) charts.gender = new Chart(genderCanvas, { type: 'doughnut', data: { labels: ['Jantan', 'Betina'], datasets: [{ data: [male, female], backgroundColor: ['#2563EB', '#EC4899'], borderWidth: 2, borderColor: '#FFFFFF' }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } } });
+        var ownerCanvas = document.getElementById('chart-owner');
+        if (ownerCanvas) charts.owner = new Chart(ownerCanvas, { type: 'doughnut', data: { labels: Object.keys(oMap).length ? Object.keys(oMap) : ['Tiada'], datasets: [{ data: Object.keys(oMap).length ? Object.values(oMap) : [0], backgroundColor: ['#1B4332', '#2D6A4F', '#D4AF37', '#52B788', '#C9A227'], borderWidth: 2, borderColor: '#FFFFFF' }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } } });
+      };
+
+      window.renderDashboard = function () {
+        var c = db.cattle;
+        var yr = new Date().getFullYear();
+        var total = c.length;
+        var calf = c.filter(function (x) { return ageInfo(x.dob).days < 365 || (x.calf && String(x.calf).trim() !== ''); }).length;
+        var adult = total - calf;
+        var male = c.filter(function (x) { return x.gender === 'Jantan'; }).length;
+        var female = c.filter(function (x) { return x.gender === 'Betina'; }).length;
+        var alive = c.filter(function (x) { return normStatus(x.status) === 'Hidup'; }).length;
+        var dead = c.filter(function (x) { return normStatus(x.status) === 'Mati'; }).length;
+        var sold = c.filter(function (x) { return normStatus(x.status) === 'Dijual'; }).length;
+        var birth = c.filter(function (x) { return (x.dob && new Date(x.dob).getFullYear() === yr) || (x.calf && String(x.calf).trim() !== ''); }).length;
+        var exp = db.expenses.reduce(function (s, e) { return s + Number(e.cost || 0); }, 0);
+
+        document.getElementById('kpi-total').textContent = total;
+        document.getElementById('kpi-adult').textContent = adult;
+        document.getElementById('kpi-calf').textContent = calf;
+        document.getElementById('kpi-male').textContent = male;
+        document.getElementById('kpi-female').textContent = female;
+        document.getElementById('kpi-alive').textContent = alive;
+        document.getElementById('kpi-dead').textContent = dead;
+        document.getElementById('kpi-sold').textContent = sold;
+        document.getElementById('kpi-birth').textContent = birth;
+        document.getElementById('kpi-expenses').textContent = 'RM ' + exp.toFixed(2);
+        window.renderCharts();
+      };
+
+      window.renderCattle = function () {
+        var q = (document.getElementById('c-search').value || '').toLowerCase();
+        var br = document.getElementById('c-breed').value || '';
+        var st = document.getElementById('c-status').value || '';
+        var tbody = document.getElementById('cattle-tbody');
+        var list = db.cattle.map(function (x, i) { return { x: x, i: i }; }).filter(function (obj) {
+          var x = obj.x;
+          return (x.id + ' ' + (x.tag || '') + ' ' + (x.name || '') + ' ' + (x.owner || '') + ' ' + (x.breed || '') + ' ' + (x.mother || '') + ' ' + (x.calf || '')).toLowerCase().indexOf(q) !== -1 &&
+                 (!br || x.breed === br) && (!st || normStatus(x.status) === st);
+        });
+        tbody.innerHTML = list.length ? list.map(function (obj) {
+          var x = obj.x, stNorm = normStatus(x.status);
+          var badgeCls = stNorm === 'Hidup' ? 'bg-emerald-100 text-emerald-700' : (stNorm === 'Mati' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700');
+          return '<tr class="hover:bg-forest-50">' +
+            '<td class="px-4 py-3 font-bold text-forest-900">' + x.id + '<div class="text-[11px] font-normal text-gray-500">' + (x.tag || '-') + '</div></td>' +
+            '<td class="px-4 py-3"><div class="font-semibold">' + (x.name || '-') + '</div><div class="text-xs text-gray-500">' + (x.breed || '-') + '</div></td>' +
+            '<td class="px-4 py-3 text-xs"><div>Ibu: <b>' + (x.mother || '-') + '</b></div><div>Anak: <b>' + (x.calf || '-') + '</b></div></td>' +
+            '<td class="px-4 py-3 font-semibold text-forest-900">' + (x.owner || '-') + '</td>' +
+            '<td class="px-4 py-3">' + (x.gender || '-') + '</td>' +
+            '<td class="px-4 py-3 font-medium text-forest-800">' + ageInfo(x.dob).text + '</td>' +
+            '<td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ' + badgeCls + '">' + stNorm + '</span></td>' +
+            '<td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">' +
+              '<button type="button" onclick="window.openCattleModal(' + obj.i + ', false)" class="admin-only text-forest-800 hover:text-gold-600"><i class="fa-solid fa-pen"></i></button>' +
+              '<button type="button" onclick="window.deleteCattle(' + obj.i + ')" class="admin-only text-red-600 hover:text-red-800"><i class="fa-solid fa-trash"></i></button>' +
+            '</td></tr>';
+        }).join('') : '<tr><td colspan="8" class="text-center py-6 text-xs text-gray-400">Tiada rekod lembu.</td></tr>';
+      };
+
+      window.renderCalves = function () {
+        var tbody = document.getElementById('calves-tbody');
+        var list = db.cattle.filter(function (x) { return ageInfo(x.dob).days < 365 || (x.calf && String(x.calf).trim() !== ''); });
+        tbody.innerHTML = list.length ? list.map(function (x) {
+          return '<tr class="hover:bg-forest-50"><td class="px-4 py-3 font-bold text-forest-900">' + x.id + '</td><td class="px-4 py-3">' + (x.calf || x.name || '-') + '<div class="text-xs text-gray-500">Ibu: ' + (x.mother || x.name || '-') + '</div></td><td class="px-4 py-3">' + window.formatDateDDMMYYYY(x.dob) + '</td><td class="px-4 py-3">' + (x.breed || '-') + ' / ' + (x.gender || '-') + '</td><td class="px-4 py-3">' + (x.owner || '-') + '</td><td class="px-4 py-3 font-semibold text-gold-600">' + ageInfo(x.dob).text + '</td></tr>';
+        }).join('') : '<tr><td colspan="6" class="text-center py-6 text-xs text-gray-400">Tiada rekod anak lembu.</td></tr>';
+      };
+
+      window.renderDeaths = function () {
+        var tbody = document.getElementById('deaths-tbody');
+        var list = db.cattle.filter(function (x) { return normStatus(x.status) === 'Mati'; });
+        tbody.innerHTML = list.length ? list.map(function (x) {
+          return '<tr class="hover:bg-red-50/40"><td class="px-4 py-3 font-bold text-red-700">' + x.id + '</td><td class="px-4 py-3">' + (x.name || '-') + ' (' + (x.breed || '-') + ')</td><td class="px-4 py-3 text-xs">Ibu: <b>' + (x.mother || '-') + '</b> | Anak: <b>' + (x.calf || '-') + '</b></td><td class="px-4 py-3">' + (x.owner || '-') + '</td><td class="px-4 py-3">' + ageInfo(x.dob).text + '</td><td class="px-4 py-3 text-xs text-gray-600">' + (x.note || '-') + '</td></tr>';
+        }).join('') : '<tr><td colspan="6" class="text-center py-6 text-xs text-gray-400">Tiada rekod kematian.</td></tr>';
+      };
+
+      function buildOwnerTableRows(list) {
+        return list.map(function (x) {
+          var stNorm = normStatus(x.status);
+          var badgeCls = stNorm === 'Hidup' ? 'bg-emerald-100 text-emerald-700' : (stNorm === 'Mati' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700');
+          return '<tr class="hover:bg-forest-50"><td class="px-3 py-2.5 font-bold text-forest-900">' + x.id + ' – ' + (x.name || '-') + '</td><td class="px-3 py-2.5"><span class="px-2 py-0.5 text-[10px] font-bold rounded-full ' + badgeCls + '">' + stNorm + '</span> ' + (x.gender || '-') + '</td><td class="px-3 py-2.5">' + (x.mother || '-') + '</td><td class="px-3 py-2.5">' + (x.calf || '-') + '</td><td class="px-3 py-2.5">' + (x.breed || '-') + '</td><td class="px-3 py-2.5">' + window.formatDateDDMMYYYY(x.dob) + '</td><td class="px-3 py-2.5 font-semibold text-forest-800">' + ageInfo(x.dob).text + '</td></tr>';
+        }).join('');
+      }
+
+      window.renderOwners = function () {
+        var q = (document.getElementById('o-search').value || '').toLowerCase();
+        var map = {};
+        db.cattle.forEach(function (x) { var o = x.owner || 'Tiada Pemilik'; (map[o] = map[o] || []).push(x); });
+        var owners = Object.keys(map).filter(function (o) { return o.toLowerCase().indexOf(q) !== -1; });
+        var grid = document.getElementById('owners-grid');
+        grid.innerHTML = owners.length ? owners.map(function (o) {
+          var list = map[o], safeO = o.replace(/'/g, "\\'");
+          return '<div class="card-surface p-4 rounded-2xl space-y-3"><div class="flex flex-wrap justify-between items-center gap-2 border-b pb-2.5"><div><h4 class="font-bold text-base text-forest-900">' + o + '</h4><div class="text-xs text-gray-500">Jumlah: <b>' + list.length + '</b></div></div><div class="flex gap-2"><button type="button" onclick="window.printOwner(\'' + safeO + '\')" class="px-3.5 py-1.5 bg-forest-900 text-white text-xs font-bold rounded-xl"><i class="fa-solid fa-print"></i> Cetak</button><button type="button" onclick="window.openWaModal(\'' + safeO + '\')" class="px-3.5 py-1.5 bg-emerald-600 text-white text-xs font-bold rounded-xl"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button></div></div><div class="overflow-x-auto rounded-xl border border-gray-200"><table class="w-full text-xs text-left"><thead class="bg-forest-900 text-white uppercase"><tr><th class="px-3 py-2">ID & Nama</th><th class="px-3 py-2">Status</th><th class="px-3 py-2">Ibu</th><th class="px-3 py-2">Anak</th><th class="px-3 py-2">Baka</th><th class="px-3 py-2">Tarikh Lahir</th><th class="px-3 py-2">Umur</th></tr></thead><tbody class="divide-y divide-gray-100 bg-white">' + buildOwnerTableRows(list) + '</tbody></table></div></div>';
+        }).join('') : '<p class="text-center text-xs text-gray-400 py-8">Tiada rekod pemilik.</p>';
+      };
+
+      window.openCattleModal = function (idx, isCalf) {
+        editIdx = idx;
+        document.getElementById('cm-title').textContent = idx >= 0 ? 'Edit Rekod Lembu' : (isCalf ? 'Rekod Anak Lembu' : 'Daftar Lembu Baru');
+        if (idx >= 0 && db.cattle[idx]) {
+          var x = db.cattle[idx];
+          ['id','tag','name','owner','mother','calf','gender','breed','dob','status','vaccineDate','vaccineType','note'].forEach(function (k) {
+            var el = document.getElementById('cm-' + k.replace(/([A-Z])/g, '-$1').toLowerCase());
+            if (el) el.value = k === 'status' ? normStatus(x[k]) : (x[k] || '');
+          });
+        } else {
+          ['id','tag','name','owner','mother','calf','vaccine-date','vaccine-type','note'].forEach(function (k) { document.getElementById('cm-' + k).value = ''; });
+          document.getElementById('cm-dob').value = new Date().toISOString().split('T')[0];
+          document.getElementById('cm-status').value = 'Hidup';
+        }
+        document.getElementById('cattle-modal').classList.remove('hidden');
+      };
+      window.closeCattleModal = function () { document.getElementById('cattle-modal').classList.add('hidden'); };
+      window.saveCattle = function () {
+        var obj = {
+          id: document.getElementById('cm-id').value.trim() || ('AJ-' + String(db.cattle.length + 1).padStart(3, '0')),
+          tag: document.getElementById('cm-tag').value.trim(),
+          name: document.getElementById('cm-name').value.trim(),
+          owner: document.getElementById('cm-owner').value.trim() || 'Atok Joe',
+          mother: document.getElementById('cm-mother').value.trim(),
+          calf: document.getElementById('cm-calf').value.trim(),
+          gender: document.getElementById('cm-gender').value,
+          breed: document.getElementById('cm-breed').value,
+          dob: document.getElementById('cm-dob').value,
+          status: normStatus(document.getElementById('cm-status').value),
+          vaccineDate: document.getElementById('cm-vaccine-date').value,
+          vaccineType: document.getElementById('cm-vaccine-type').value.trim(),
+          note: document.getElementById('cm-note').value.trim()
+        };
+        if (editIdx >= 0) db.cattle[editIdx] = obj; else db.cattle.push(obj);
+        saveDB(); window.closeCattleModal(); window.renderAll(); toast('Rekod lembu disimpan.');
+      };
+      window.deleteCattle = function (idx) { db.cattle.splice(idx, 1); saveDB(); window.renderAll(); toast('Rekod dipadam.'); };
+
+      window.openExpenseModal = function () {
+        document.getElementById('em-date').value = new Date().toISOString().split('T')[0];
+        ['em-item','em-qty','em-cost'].forEach(function (id) { document.getElementById(id).value = ''; });
+        document.getElementById('expense-modal').classList.remove('hidden');
+      };
+      window.closeExpenseModal = function () { document.getElementById('expense-modal').classList.add('hidden'); };
+      window.saveExpense = function () {
+        db.expenses.push({ date: document.getElementById('em-date').value, cat: document.getElementById('em-cat').value, item: document.getElementById('em-item').value.trim() || '-', qty: document.getElementById('em-qty').value.trim() || '-', cost: Number(document.getElementById('em-cost').value || 0) });
+        saveDB(); window.closeExpenseModal(); window.renderAll(); toast('Rekod kos disimpan.');
+      };
+      window.deleteExpense = function (i) { db.expenses.splice(i, 1); saveDB(); window.renderAll(); };
+      window.renderExpenses = function () {
+        var total = db.expenses.reduce(function (s, e) { return s + Number(e.cost || 0); }, 0);
+        document.getElementById('exp-total').textContent = 'RM ' + total.toFixed(2);
+        document.getElementById('expenses-tbody').innerHTML = db.expenses.length ? db.expenses.map(function (e, i) {
+          return '<tr><td class="px-4 py-3">' + window.formatDateDDMMYYYY(e.date) + '</td><td class="px-4 py-3">' + e.cat + '</td><td class="px-4 py-3">' + e.item + '</td><td class="px-4 py-3">' + e.qty + '</td><td class="px-4 py-3 font-bold text-purple-700">RM ' + Number(e.cost).toFixed(2) + '</td><td class="px-4 py-3 text-right"><button type="button" onclick="window.deleteExpense(' + i + ')" class="admin-only text-red-600"><i class="fa-solid fa-trash"></i></button></td></tr>';
+        }).join('') : '<tr><td colspan="6" class="text-center py-6 text-xs text-gray-400">Tiada rekod kos.</td></tr>';
+      };
+
+      window.initPads = function () {
+        ['pad-seller', 'pad-buyer', 'pad-witness'].forEach(function (id) {
+          var c = document.getElementById(id);
+          if (!c || c._padReady) return;
+          c._padReady = true;
+          var ctx = c.getContext('2d'); ctx.lineWidth = 2; ctx.strokeStyle = '#1B4332';
+          var draw = false;
+          var pt = function (e) { var r = c.getBoundingClientRect(), t = e.touches && e.touches[0] ? e.touches[0] : e; return { x: (t.clientX - r.left) * (c.width / r.width), y: (t.clientY - r.top) * (c.height / r.height) }; };
+          c.onmousedown = c.ontouchstart = function (e) { draw = true; ctx.beginPath(); var p = pt(e); ctx.moveTo(p.x, p.y); if (e.cancelable) e.preventDefault(); };
+          c.onmousemove = c.ontouchmove = function (e) { if (!draw) return; var p = pt(e); ctx.lineTo(p.x, p.y); ctx.stroke(); if (e.cancelable) e.preventDefault(); };
+          window.addEventListener('mouseup', function () { draw = false; });
+          window.addEventListener('touchend', function () { draw = false; });
+        });
+      };
+      window.clearPad = function (id) { var c = document.getElementById(id); if (c) c.getContext('2d').clearRect(0, 0, c.width, c.height); };
+      window.syncSaleSeller = function () { var x = db.cattle.find(function (c) { return c.id === document.getElementById('s-cattle').value; }); if (x) document.getElementById('s-seller').value = x.owner || ''; };
+      window.saveSale = function () {
+        var cattleId = document.getElementById('s-cattle').value;
+        if (!cattleId) { toast('Sila pilih lembu.'); return; }
+        var buyer = document.getElementById('s-buyer').value.trim() || 'Pembeli';
+        var phone = normalizeMYPhone(document.getElementById('s-phone').value);
+        if (phone) db.phones[buyer] = phone;
+        db.sales.push({ cattleId: cattleId, date: document.getElementById('s-date').value || new Date().toISOString().split('T')[0], price: Number(document.getElementById('s-price').value || 0), seller: document.getElementById('s-seller').value.trim() || 'FARM @ ATOK JOE', buyer: buyer, sigS: document.getElementById('pad-seller').toDataURL(), sigB: document.getElementById('pad-buyer').toDataURL(), sigW: document.getElementById('pad-witness').toDataURL() });
+        var x = db.cattle.find(function (c) { return c.id === cattleId; });
+        if (x) x.status = 'Dijual';
+        saveDB(); window.renderAll(); toast('Surat jual beli disimpan.');
+      };
+      window.renderSales = function () {
+        var sel = document.getElementById('s-cattle');
+        if (sel) sel.innerHTML = '<option value="">-- Pilih Lembu --</option>' + db.cattle.filter(function (x) { return normStatus(x.status) === 'Hidup'; }).map(function (x) { return '<option value="' + x.id + '">' + x.id + ' – ' + (x.name || '-') + ' (' + x.owner + ')</option>'; }).join('');
+        var dt = document.getElementById('s-date');
+        if (dt && !dt.value) dt.value = new Date().toISOString().split('T')[0];
+        document.getElementById('sales-tbody').innerHTML = db.sales.length ? db.sales.map(function (s, i) {
+          return '<tr><td class="px-4 py-3">' + window.formatDateDDMMYYYY(s.date) + '</td><td class="px-4 py-3 font-bold">' + s.cattleId + '</td><td class="px-4 py-3">' + s.seller + ' &rarr; ' + s.buyer + '</td><td class="px-4 py-3 font-bold text-emerald-700">RM ' + Number(s.price).toFixed(2) + '</td><td class="px-4 py-3 text-right"><button type="button" onclick="window.printSale(' + i + ')" class="text-forest-900 font-bold text-xs"><i class="fa-solid fa-print"></i> Cetak</button></td></tr>';
+        }).join('') : '<tr><td colspan="5" class="text-center py-6 text-xs text-gray-400">Tiada rekod jual beli.</td></tr>';
+      };
+
+      window.renderFinance = function () {
+        var inn = db.sales.reduce(function (s, x) { return s + Number(x.price || 0); }, 0);
+        var out = db.expenses.reduce(function (s, x) { return s + Number(x.cost || 0); }, 0);
+        document.getElementById('fin-in').textContent = 'RM ' + inn.toFixed(2);
+        document.getElementById('fin-out').textContent = 'RM ' + out.toFixed(2);
+        document.getElementById('fin-bal').textContent = 'RM ' + (inn - out).toFixed(2);
+        var rows = [].concat(db.sales.map(function (s) { return { date: s.date, type: 'Jualan Lembu', desc: s.cattleId + ' (' + s.buyer + ')', i: s.price, o: 0 }; }))
+          .concat(db.expenses.map(function (e) { return { date: e.date, type: e.cat, desc: e.item, i: 0, o: e.cost }; }))
+          .sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
+        document.getElementById('finance-tbody').innerHTML = rows.length ? rows.map(function (r) {
+          return '<tr><td class="px-4 py-3">' + window.formatDateDDMMYYYY(r.date) + '</td><td class="px-4 py-3">' + r.type + '</td><td class="px-4 py-3">' + r.desc + '</td><td class="px-4 py-3 text-right text-emerald-700 font-bold">' + (r.i ? 'RM ' + Number(r.i).toFixed(2) : '-') + '</td><td class="px-4 py-3 text-right text-red-700 font-bold">' + (r.o ? 'RM ' + Number(r.o).toFixed(2) : '-') + '</td></tr>';
+        }).join('') : '<tr><td colspan="5" class="text-center py-6 text-xs text-gray-400">Tiada transaksi kewangan.</td></tr>';
+      };
+
+      window.openDrawer = function (mode) {
+        drawerMode = mode;
+        var map = { all: 'Semua Lembu', adult: 'Lembu Dewasa', calf: 'Anak Lembu', male: 'Lembu Jantan', female: 'Lembu Betina', alive: 'Lembu Hidup', dead: 'Lembu Mati', sold: 'Lembu Dijual', birthYear: 'Kelahiran Tahun Ini', expenses: 'Kos Makanan, Ubat & Vaksin' };
+        document.getElementById('drawer-title').textContent = map[mode] || 'Perincian';
+        document.getElementById('drawer-search').value = '';
+        window.renderDrawer();
+        document.getElementById('drawer-overlay').classList.remove('hidden');
+        document.getElementById('drawer').classList.remove('translate-x-full');
+      };
+      window.closeDrawer = function () { document.getElementById('drawer-overlay').classList.add('hidden'); document.getElementById('drawer').classList.add('translate-x-full'); };
+      window.renderDrawer = function () {
+        var q = (document.getElementById('drawer-search').value || '').toLowerCase();
+        var body = document.getElementById('drawer-body');
+        if (drawerMode === 'expenses') {
+          var eList = db.expenses.filter(function (e) { return (e.cat + ' ' + e.item).toLowerCase().indexOf(q) !== -1; });
+          body.innerHTML = eList.length ? eList.map(function (e) { return '<div class="p-3 rounded-xl bg-gray-50 border flex justify-between"><div><div class="font-bold text-forest-900">' + e.item + '</div><div class="text-xs text-gray-500">' + window.formatDateDDMMYYYY(e.date) + ' &bull; ' + e.cat + '</div></div><div class="font-bold text-purple-700">RM ' + Number(e.cost || 0).toFixed(2) + '</div></div>'; }).join('') : '<p class="text-xs text-gray-400 text-center py-6">Tiada rekod.</p>';
+          return;
+        }
+        var yr = new Date().getFullYear();
+        var list = db.cattle.filter(function (x) {
+          var stNorm = normStatus(x.status);
+          if (drawerMode === 'adult') return ageInfo(x.dob).days >= 365 && !(x.calf && String(x.calf).trim() !== '');
+          if (drawerMode === 'calf') return ageInfo(x.dob).days < 365 || (x.calf && String(x.calf).trim() !== '');
+          if (drawerMode === 'male') return x.gender === 'Jantan';
+          if (drawerMode === 'female') return x.gender === 'Betina';
+          if (drawerMode === 'alive') return stNorm === 'Hidup';
+          if (drawerMode === 'dead') return stNorm === 'Mati';
+          if (drawerMode === 'sold') return stNorm === 'Dijual';
+          if (drawerMode === 'birthYear') return (x.dob && new Date(x.dob).getFullYear() === yr) || (x.calf && String(x.calf).trim() !== '');
+          return true;
+        }).filter(function (x) { return (x.id + ' ' + (x.name || '') + ' ' + (x.owner || '') + ' ' + (x.breed || '')).toLowerCase().indexOf(q) !== -1; });
+        body.innerHTML = list.length ? list.map(function (x) {
+          return '<div class="p-3 rounded-xl bg-gray-50 border space-y-1"><div class="flex justify-between"><span class="font-bold text-forest-900">' + x.id + ' – ' + (x.name || '-') + '</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-forest-100 text-forest-900">' + normStatus(x.status) + '</span></div><div class="text-xs text-gray-600">Pemilik: <b>' + (x.owner || '-') + '</b> | Baka: <b>' + (x.breed || '-') + '</b> | Umur: <b>' + ageInfo(x.dob).text + '</b></div></div>';
+        }).join('') : '<p class="text-xs text-gray-400 text-center py-6">Tiada rekod.</p>';
+      };
+
+      window.openWaModal = function (pre) {
+        var owners = [];
+        db.cattle.forEach(function (x) { if (x.owner && owners.indexOf(x.owner) === -1) owners.push(x.owner); });
+        var sel = document.getElementById('wa-owner');
+        sel.innerHTML = '<option value="__ALL__">Semua Pemilik</option>' + owners.map(function (o) { return '<option value="' + o + '">' + o + '</option>'; }).join('');
+        if (pre) sel.value = pre;
+        window.refreshWaPreview();
+        document.getElementById('wa-modal').classList.remove('hidden');
+      };
+      window.closeWaModal = function () { document.getElementById('wa-modal').classList.add('hidden'); };
+      window.refreshWaPreview = function () {
+        var o = document.getElementById('wa-owner').value;
+        document.getElementById('wa-phone').value = db.phones[o] || '';
+        var list = o === '__ALL__' ? db.cattle : db.cattle.filter(function (x) { return x.owner === o; });
+        var alive = list.filter(function (x) { return normStatus(x.status) === 'Hidup'; }).length;
+        var dead = list.filter(function (x) { return normStatus(x.status) === 'Mati'; }).length;
+        var sold = list.filter(function (x) { return normStatus(x.status) === 'Dijual'; }).length;
+        var lines = list.slice(0, 25).map(function (x, idx) {
+          var st = normStatus(x.status);
+          var age = ageInfo(x.dob).text;
+          var rel = [x.mother ? 'Ibu:' + x.mother : '', x.calf ? 'Anak:' + x.calf : ''].filter(Boolean).join(', ');
+          return (idx + 1) + '. ' + x.id + ' – ' + (x.name || '-') + ' (' + (x.breed || '-') + ', ' + (x.gender || '-') + ', ' + st + ', Umur: ' + age + (rel ? ', ' + rel : '') + ')';
+        });
+        if (list.length > 25) lines.push('... dan ' + (list.length - 25) + ' ekor lagi.');
+        document.getElementById('wa-msg').value =
+          '*FARM @ ATOK JOE – LIVESTOCK PRO 2027*\n' +
+          'Pemilik: ' + (o === '__ALL__' ? 'Semua' : o) + '\n' +
+          'Jumlah Ternakan: ' + list.length + ' ekor (Hidup: ' + alive + ', Mati: ' + dead + ', Dijual: ' + sold + ')\n' +
+          (lines.length ? '\n*Senarai Rekod:*\n' + lines.join('\n') : '');
+      };
+      window.sendWa = function () {
+        var o = document.getElementById('wa-owner').value;
+        var p = normalizeMYPhone(document.getElementById('wa-phone').value);
+        if (!p || p.length < 10) {
+          toast('Sila masukkan no. WhatsApp yang sah (contoh: 60123456789).');
+          return;
+        }
+        if (o) { db.phones[o] = p; saveDB(); }
+        window.open('https://wa.me/' + p + '?text=' + encodeURIComponent(document.getElementById('wa-msg').value), '_blank');
+        window.closeWaModal();
+      };
+
+      function printDoc(title, html) {
+        var area = document.getElementById('print-area');
+        var logo = db.logo ? '<img src="' + db.logo + '" style="height:48px;margin-right:12px;" />' : '';
+        area.innerHTML = '<div style="display:flex;align-items:center;border-bottom:3px solid #1B4332;padding-bottom:10px;margin-bottom:16px;">' + logo + '<div><h2 style="margin:0;color:#1B4332;">FARM @ ATOK JOE – LIVESTOCK PRO 2027</h2><p style="margin:0;font-size:12px;color:#555;">' + title + '</p></div></div>' + html;
+        area.classList.remove('hidden'); window.print(); area.classList.add('hidden');
+      }
+      window.printDrawer = function () { printDoc(document.getElementById('drawer-title').textContent, document.getElementById('drawer-body').innerHTML); };
+      window.printExpenses = function () { printDoc('Laporan Makanan, Ubat & Vaksin', document.getElementById('expenses-tbody').parentElement.outerHTML); };
+      window.printFinance = function () { printDoc('Penyata Kewangan', document.getElementById('finance-tbody').parentElement.outerHTML); };
+      window.printSale = function (i) { var s = db.sales[i]; if (s) printDoc('Surat Perjanjian Jual Beli Lembu', '<p>Tarikh: <b>' + window.formatDateDDMMYYYY(s.date) + '</b> | ID: <b>' + s.cattleId + '</b></p><p>' + s.seller + ' &rarr; ' + s.buyer + ' (RM ' + Number(s.price).toFixed(2) + ')</p>'); };
+      window.printOwner = function (o) { var list = db.cattle.filter(function (x) { return x.owner === o; }); printDoc('Profil Pemilik: ' + o, '<table style="width:100%;border-collapse:collapse;font-size:11px;"><tbody>' + buildOwnerTableRows(list) + '</tbody></table>'); };
+      window.printAllOwners = function () { var map = {}; db.cattle.forEach(function (x) { (map[x.owner] = map[x.owner] || []).push(x); }); printDoc('Laporan Semua Pemilik', Object.keys(map).map(function (o) { return '<h3>' + o + '</h3><table><tbody>' + buildOwnerTableRows(map[o]) + '</tbody></table>'; }).join('')); };
+
+      function downloadFile(content, name, mime) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type: mime })); a.download = name; a.click(); }
+      window.exportCSV = function () {
+        var rows = ['ID,Tag,Nama,Pemilik,Ibu,Anak,Jantina,Baka,TarikhLahir,Status,TarikhVaksin,JenisVaksin'].concat(db.cattle.map(function (x) { return [x.id, x.tag || '', x.name || '', x.owner || '', x.mother || '', x.calf || '', x.gender || '', x.breed || '', x.dob || '', normStatus(x.status), x.vaccineDate || '', x.vaccineType || ''].join(','); }));
+        downloadFile(rows.join('\n'), 'FARM_ATOK_JOE.csv', 'text/csv');
+      };
+      window.downloadTemplate = function () { downloadFile('ID,Tag,Nama,Pemilik,Ibu,Anak,Jantina,Baka,TarikhLahir,Status,TarikhVaksin,JenisVaksin\nAJ-099,T99,Bintang,Atok Joe,Mawar,,Betina,Brahman,2025-02-01,Hidup,2026-01-10,FMD\n', 'Templat_Lembu.csv', 'text/csv'); };
+      window.importCSV = function (e) {
+        var f = e && e.target && e.target.files ? e.target.files[0] : null;
+        if (!f) return;
+        var r = new FileReader();
+        r.onload = function (ev) {
+          var raw = (ev.target.result || '').replace(/^\uFEFF/, '');
+          var lines = raw.split(/\r?\n/).filter(function (l) { return l.trim().length > 0; });
+          if (lines.length < 2) { toast('Fail CSV kosong.'); return; }
+          var firstLine = lines[0];
+          var delim = (firstLine.split(';').length > firstLine.split(',').length) ? ';' : ',';
+          function parseLine(line) { var res = [], cur = '', inQ = false; for (var i = 0; i < line.length; i++) { var ch = line[i]; if (ch === '"') { if (inQ && line[i + 1] === '"') { cur += '"'; i++; } else inQ = !inQ; } else if (ch === delim && !inQ) { res.push(cur.trim()); cur = ''; } else cur += ch; } res.push(cur.trim()); return res; }
+          var headers = parseLine(firstLine).map(function (h) { return (h || '').toLowerCase().replace(/[^a-z0-9]/g, ''); });
+          function idxOf(keys, fallback) { for (var k = 0; k < keys.length; k++) { var idx = headers.indexOf(keys[k]); if (idx !== -1) return idx; } return fallback; }
+          function normDate(v) { var s = (v || '').trim(); var dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/); return dmy ? (dmy[3] + '-' + String(dmy[2]).padStart(2, '0') + '-' + String(dmy[1]).padStart(2, '0')) : s; }
+          var iId = idxOf(['bil', 'id'], 0), iOwner = idxOf(['namapemilik', 'pemilik'], 1), iName = idxOf(['namalembu', 'nama'], 2), iGender = idxOf(['jantina'], 3), iCalf = idxOf(['namaanak', 'anak'], 4), iBreed = idxOf(['baka'], 6), iDob = idxOf(['tarikhlahir', 'dob'], 7), iStatus = idxOf(['status'], 8), iNote = idxOf(['catatan', 'tarikhrawatandanketerangan'], 9);
+          function normGender(v) { var g = (v || '').trim().toUpperCase(); return (g === 'B' || g === 'BETINA') ? 'Betina' : ((g === 'J' || g === 'JANTAN') ? 'Jantan' : ((v || '').trim() || 'Jantan')); }
+          var added = 0;
+          lines.slice(1).forEach(function (line) {
+            var p = parseLine(line);
+            var idVal = (p[iId] || '').trim(), nameVal = (p[iName] || '').trim();
+            if (!idVal && !nameVal) return;
+            var breedVal = (p[iBreed] || '').trim() || 'Brahman';
+            if (db.breeds.indexOf(breedVal) === -1) db.breeds.push(breedVal);
+            db.cattle.push({ id: idVal || ('AJ-' + (db.cattle.length + 1)), tag: '', name: nameVal, owner: (p[iOwner] || '').trim() || 'Atok Joe', mother: '', calf: (p[iCalf] || '').trim(), gender: normGender(p[iGender]), breed: breedVal, dob: normDate(p[iDob]), status: normStatus(p[iStatus]), vaccineDate: '', vaccineType: '', note: (p[iNote] || '').trim() });
+            added++;
+          });
+          saveDB(); window.renderAll(); toast(added + ' rekod CSV berjaya diimport.');
+          if (e.target) e.target.value = '';
+        };
+        r.readAsText(f);
+      };
+      window.backupJSON = function () { downloadFile(JSON.stringify(db), 'FARM_ATOK_JOE_Backup.json', 'application/json'); };
+      window.restoreJSON = function (e) {
+        var f = e && e.target && e.target.files ? e.target.files[0] : null;
+        if (!f) return;
+        var r = new FileReader();
+        r.onload = function (ev) { try { db = Object.assign(db, JSON.parse(ev.target.result)); saveDB(); window.renderAll(); toast('Sandaran dipulihkan.'); } catch (err) { toast('Fail JSON tidak sah.'); } };
+        r.readAsText(f);
+      };
+      window.clearDemoData = function () { db.cattle = []; db.expenses = []; db.sales = []; saveDB(); document.getElementById('clear-modal').classList.add('hidden'); window.renderAll(); toast('Data dikosongkan.'); };
+      window.loadDemoData = function () {
+        db.cattle = [
+          { id: 'AJ-001', tag: 'T-01', name: 'Bima', owner: 'Atok Joe', mother: 'Melati', calf: '', gender: 'Jantan', breed: 'Brahman', dob: '2023-04-12', status: 'Hidup', vaccineDate: '2026-12-12', vaccineType: 'Vaksin FMD', note: '' },
+          { id: 'AJ-002', tag: 'T-02', name: 'Mawar', owner: 'Atok Joe', mother: 'Kenanga', calf: 'Kiki', gender: 'Betina', breed: 'Limousin', dob: '2024-01-20', status: 'Hidup', vaccineDate: '2026-12-12', vaccineType: 'Vaksin FMD', note: '' },
+          { id: 'AJ-003', tag: 'T-03', name: 'Kiki', owner: 'Atok Joe', mother: 'Mawar', calf: '', gender: 'Betina', breed: 'Kedah-Kelantan', dob: '2026-09-10', status: 'Hidup', vaccineDate: '', vaccineType: '', note: 'Anak lembu' },
+          { id: 'AJ-004', tag: 'T-04', name: 'Surya', owner: 'En. Razak', mother: 'Dahlia', calf: '', gender: 'Jantan', breed: 'Charolais', dob: '2022-07-05', status: 'Dijual', vaccineDate: '', vaccineType: '', note: '' },
+          { id: 'AJ-005', tag: 'T-05', name: 'Dina', owner: 'Pn. Salmah', mother: 'Cempaka', calf: '', gender: 'Betina', breed: 'Angus', dob: '2023-10-18', status: 'Mati', vaccineDate: '', vaccineType: '', note: 'Demam panas' }
+        ];
+        db.expenses = [{ date: '2026-12-01', cat: 'Makanan', item: 'Dedak & Rumput Napier', qty: '10 guni', cost: 450 }];
+        saveDB(); window.renderAll(); toast('Data contoh dimuatkan.');
+      };
+
+      document.addEventListener('DOMContentLoaded', function () {
+        loadDB(); applyLogos();
+        var sidebar = document.getElementById('sidebar');
+        if (sidebar) sidebar.addEventListener('click', function (e) { var btn = e.target.closest('button[data-tab]'); if (btn && btn.dataset.tab) window.switchTab(btn.dataset.tab, btn); });
+      });
+    })();
+  </script>
+</body>
+</html>
