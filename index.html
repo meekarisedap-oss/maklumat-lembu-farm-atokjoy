@@ -1394,6 +1394,7 @@
             return (v || '').trim() || '-';
           }
           var added = 0;
+          var updated = 0;
           lines.slice(1).forEach(function (line) {
             var p = parseLine(line);
             var idVal = (p[iId] || '').trim();
@@ -1411,10 +1412,41 @@
             var genderVal = rawGender
               ? normGender(rawGender, rawCalfGender ? normGender(rawCalfGender) : '')
               : (rawCalfGender ? normGender(rawCalfGender) : '-');
-            db.cattle.push({ id: idVal || ('AJ-' + (db.cattle.length + 1)), tag: '', name: nameVal, owner: (p[iOwner] || '').trim() || 'Atok Joe', category: catVal, mother: motherVal, calf: calfVal, gender: genderVal, breed: breedVal, color: colorVal, price: priceVal, dob: normDate(p[iDob]), status: normStatus(p[iStatus]), vaccineDate: '', vaccineType: '', note: (p[iNote] || '').trim() });
-            added++;
+            var ownerVal = (p[iOwner] || '').trim() || 'Atok Joe';
+            var statusVal = normStatus(p[iStatus]);
+            var rec = {
+              id: idVal || ('AJ-' + (db.cattle.length + 1)),
+              tag: '',
+              name: nameVal,
+              owner: ownerVal,
+              category: catVal,
+              mother: motherVal,
+              calf: calfVal,
+              gender: genderVal,
+              breed: breedVal,
+              color: colorVal,
+              price: priceVal,
+              dob: normDate(p[iDob]),
+              status: statusVal,
+              vaccineDate: '',
+              vaccineType: '',
+              note: (p[iNote] || '').trim()
+            };
+            var existingIdx = idVal
+              ? db.cattle.findIndex(function (c) {
+                  return String(c.id || '').trim().toLowerCase() === idVal.toLowerCase() &&
+                         String(c.owner || '').trim().toLowerCase() === ownerVal.toLowerCase();
+                })
+              : -1;
+            if (existingIdx !== -1) {
+              db.cattle[existingIdx] = Object.assign({}, db.cattle[existingIdx], rec);
+              updated++;
+            } else {
+              db.cattle.push(rec);
+              added++;
+            }
           });
-          saveDB(); window.renderAll(); toast(added + ' rekod CSV berjaya diimport.');
+          saveDB(); window.renderAll(); toast(added + ' baru, ' + updated + ' dikemas kini dari CSV.');
           if (e.target) e.target.value = '';
         };
         r.readAsText(f);
