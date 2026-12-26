@@ -1378,6 +1378,7 @@
           var iCat = idxOf(['kategori', 'category'], -1);
           var iMother = idxOf(['namaibu', 'ibu', 'mother'], -1);
           var iGender = idxOf(['jantina'], 3);
+          var iCalfGender = idxOf(['jantinaanak', 'jantinacalf'], -1);
           var iCalf = idxOf(['namaanak', 'anak'], 4);
           var iBreed = idxOf(['baka'], 6);
           var iDob = idxOf(['tarikhlahir', 'dob'], 7);
@@ -1385,11 +1386,19 @@
           var iNote = idxOf(['catatan', 'tarikhrawatandanketerangan'], 9);
           var iPrice = idxOf(['harga', 'price'], -1);
           var iColor = idxOf(['warna', 'color'], -1);
-          function normGender(v) { var g = (v || '').trim().toUpperCase(); return (g === 'B' || g === 'BETINA') ? 'Betina' : ((g === 'J' || g === 'JANTAN') ? 'Jantan' : ((v || '').trim() || 'Jantan')); }
+          function normGender(v, fallbackGender) {
+            var g = (v || '').trim().toUpperCase();
+            if (g === 'B' || g === 'BETINA' || g === 'FEMALE' || g === 'F') return 'Betina';
+            if (g === 'J' || g === 'JANTAN' || g === 'MALE' || g === 'M') return 'Jantan';
+            if (fallbackGender) return fallbackGender;
+            return (v || '').trim() || '-';
+          }
           var added = 0;
           lines.slice(1).forEach(function (line) {
             var p = parseLine(line);
-            var idVal = (p[iId] || '').trim(), nameVal = (p[iName] || '').trim();
+            var idVal = (p[iId] || '').trim();
+            var calfVal = iCalf !== -1 ? (p[iCalf] || '').trim() : '';
+            var nameVal = (p[iName] || '').trim() || calfVal;
             if (!idVal && !nameVal) return;
             var breedVal = (p[iBreed] || '').trim() || 'Brahman';
             if (db.breeds.indexOf(breedVal) === -1) db.breeds.push(breedVal);
@@ -1397,7 +1406,12 @@
             var motherVal = iMother !== -1 ? (p[iMother] || '').trim() : '';
             var priceVal = iPrice !== -1 ? (p[iPrice] || '').trim() : '';
             var colorVal = iColor !== -1 ? (p[iColor] || '').trim() : '';
-            db.cattle.push({ id: idVal || ('AJ-' + (db.cattle.length + 1)), tag: '', name: nameVal, owner: (p[iOwner] || '').trim() || 'Atok Joe', category: catVal, mother: motherVal, calf: (p[iCalf] || '').trim(), gender: normGender(p[iGender]), breed: breedVal, color: colorVal, price: priceVal, dob: normDate(p[iDob]), status: normStatus(p[iStatus]), vaccineDate: '', vaccineType: '', note: (p[iNote] || '').trim() });
+            var rawGender = (p[iGender] || '').trim();
+            var rawCalfGender = iCalfGender !== -1 ? (p[iCalfGender] || '').trim() : '';
+            var genderVal = rawGender
+              ? normGender(rawGender, rawCalfGender ? normGender(rawCalfGender) : '')
+              : (rawCalfGender ? normGender(rawCalfGender) : '-');
+            db.cattle.push({ id: idVal || ('AJ-' + (db.cattle.length + 1)), tag: '', name: nameVal, owner: (p[iOwner] || '').trim() || 'Atok Joe', category: catVal, mother: motherVal, calf: calfVal, gender: genderVal, breed: breedVal, color: colorVal, price: priceVal, dob: normDate(p[iDob]), status: normStatus(p[iStatus]), vaccineDate: '', vaccineType: '', note: (p[iNote] || '').trim() });
             added++;
           });
           saveDB(); window.renderAll(); toast(added + ' rekod CSV berjaya diimport.');
