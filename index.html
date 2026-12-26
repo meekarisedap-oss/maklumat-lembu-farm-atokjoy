@@ -418,6 +418,12 @@
           <div class="card-surface p-4 rounded-2xl flex flex-wrap gap-3 items-center justify-between">
             <div class="flex flex-wrap gap-2 flex-1">
               <input id="c-search" oninput="window.renderCattle()" type="text" placeholder="Cari ID, Nama, Baka atau Pemilik..." class="px-3 py-2 border rounded-xl text-sm flex-1 min-w-[160px]" />
+              <select id="c-cat" onchange="window.renderCattle()" class="px-3 py-2 border rounded-xl text-sm bg-white">
+                <option value="">Semua Kategori</option>
+                <option value="IBU">IBU</option>
+                <option value="ANAK">ANAK</option>
+                <option value="DEWASA">DEWASA</option>
+              </select>
               <select id="c-breed" onchange="window.renderCattle()" class="px-3 py-2 border rounded-xl text-sm bg-white"></select>
               <select id="c-status" onchange="window.renderCattle()" class="px-3 py-2 border rounded-xl text-sm bg-white">
                 <option value="">Semua Status</option>
@@ -436,9 +442,12 @@
                 <tr>
                   <th class="px-4 py-3">ID &amp; Tag</th>
                   <th class="px-4 py-3">Nama &amp; Baka</th>
+                  <th class="px-4 py-3">Kategori</th>
                   <th class="px-4 py-3">Ibu &amp; Anak</th>
                   <th class="px-4 py-3">Pemilik</th>
                   <th class="px-4 py-3">Jantina</th>
+                  <th class="px-4 py-3">Warna</th>
+                  <th class="px-4 py-3">Harga (RM)</th>
                   <th class="px-4 py-3">Umur Auto</th>
                   <th class="px-4 py-3">Status</th>
                   <th class="px-4 py-3 text-right">Tindakan</th>
@@ -673,10 +682,18 @@
         <input id="cm-tag" type="text" placeholder="No. Tag" class="px-3 py-2 border rounded-xl" />
         <input id="cm-name" type="text" placeholder="Nama Lembu" class="px-3 py-2 border rounded-xl" />
         <input id="cm-owner" type="text" placeholder="Nama Pemilik" class="px-3 py-2 border rounded-xl" />
+        <select id="cm-category" class="px-3 py-2 border rounded-xl bg-white">
+          <option value="">-- Kategori --</option>
+          <option value="IBU">IBU</option>
+          <option value="ANAK">ANAK</option>
+          <option value="DEWASA">DEWASA</option>
+        </select>
         <input id="cm-mother" type="text" placeholder="Nama Ibu Lembu" class="px-3 py-2 border rounded-xl" />
         <input id="cm-calf" type="text" placeholder="Nama Anak Lembu" class="px-3 py-2 border rounded-xl" />
         <select id="cm-gender" class="px-3 py-2 border rounded-xl bg-white"><option value="Jantan">Jantan</option><option value="Betina">Betina</option></select>
         <select id="cm-breed" class="px-3 py-2 border rounded-xl bg-white"></select>
+        <input id="cm-color" type="text" placeholder="Warna Lembu (cth: Coklat, Hitam)" class="px-3 py-2 border rounded-xl" />
+        <input id="cm-price" type="number" step="0.01" placeholder="Harga (RM)" class="px-3 py-2 border rounded-xl" />
         <input id="cm-dob" type="date" class="px-3 py-2 border rounded-xl" />
         <select id="cm-status" class="px-3 py-2 border rounded-xl bg-white"><option value="Hidup">Hidup</option><option value="Mati">Mati</option><option value="Dijual">Dijual</option></select>
         <input id="cm-vaccine-date" type="date" title="Tarikh Vaksin" class="px-3 py-2 border rounded-xl" />
@@ -1062,30 +1079,38 @@
 
       window.renderCattle = function () {
         var q = (document.getElementById('c-search').value || '').toLowerCase();
+        var cat = (document.getElementById('c-cat').value || '').toUpperCase();
         var br = document.getElementById('c-breed').value || '';
         var st = document.getElementById('c-status').value || '';
         var tbody = document.getElementById('cattle-tbody');
         var list = db.cattle.map(function (x, i) { return { x: x, i: i }; }).filter(function (obj) {
           var x = obj.x;
-          return (x.id + ' ' + (x.tag || '') + ' ' + (x.name || '') + ' ' + (x.owner || '') + ' ' + (x.breed || '') + ' ' + (x.mother || '') + ' ' + (x.calf || '')).toLowerCase().indexOf(q) !== -1 &&
-                 (!br || x.breed === br) && (!st || normStatus(x.status) === st);
+          var xCat = String(x.category || '').toUpperCase();
+          return (x.id + ' ' + (x.tag || '') + ' ' + (x.name || '') + ' ' + (x.owner || '') + ' ' + (x.breed || '') + ' ' + (x.mother || '') + ' ' + (x.calf || '') + ' ' + (x.color || '') + ' ' + (x.price || '') + ' ' + xCat).toLowerCase().indexOf(q) !== -1 &&
+                 (!cat || xCat === cat) && (!br || x.breed === br) && (!st || normStatus(x.status) === st);
         });
         tbody.innerHTML = list.length ? list.map(function (obj) {
           var x = obj.x, stNorm = normStatus(x.status);
           var badgeCls = stNorm === 'Hidup' ? 'bg-emerald-100 text-emerald-700' : (stNorm === 'Mati' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700');
+          var catVal = String(x.category || '').toUpperCase();
+          var catCls = catVal === 'IBU' ? 'bg-pink-100 text-pink-700' : (catVal === 'ANAK' ? 'bg-gold-100 text-forest-900' : 'bg-gray-100 text-gray-600');
+          var priceTxt = (x.price !== undefined && x.price !== null && String(x.price).trim() !== '' && !isNaN(Number(x.price))) ? ('RM ' + Number(x.price).toFixed(2)) : '-';
           return '<tr class="hover:bg-forest-50">' +
             '<td class="px-4 py-3 font-bold text-forest-900">' + x.id + '<div class="text-[11px] font-normal text-gray-500">' + (x.tag || '-') + '</div></td>' +
             '<td class="px-4 py-3"><div class="font-semibold">' + (x.name || '-') + '</div><div class="text-xs text-gray-500">' + (x.breed || '-') + '</div></td>' +
+            '<td class="px-4 py-3">' + (catVal ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ' + catCls + '">' + catVal + '</span>' : '<span class="text-xs text-gray-400">-</span>') + '</td>' +
             '<td class="px-4 py-3 text-xs"><div>Ibu: <b>' + (x.mother || '-') + '</b></div><div>Anak: <b>' + (x.calf || '-') + '</b></div></td>' +
             '<td class="px-4 py-3 font-semibold text-forest-900">' + (x.owner || '-') + '</td>' +
             '<td class="px-4 py-3">' + (x.gender || '-') + '</td>' +
+            '<td class="px-4 py-3 text-xs text-gray-700">' + (x.color || '-') + '</td>' +
+            '<td class="px-4 py-3 text-xs font-semibold text-emerald-700">' + priceTxt + '</td>' +
             '<td class="px-4 py-3 font-medium text-forest-800">' + ageInfo(x.dob).text + '</td>' +
             '<td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ' + badgeCls + '">' + stNorm + '</span></td>' +
             '<td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">' +
               '<button type="button" onclick="window.openCattleModal(' + obj.i + ', false)" class="admin-only text-forest-800 hover:text-gold-600"><i class="fa-solid fa-pen"></i></button>' +
               '<button type="button" onclick="window.deleteCattle(' + obj.i + ')" class="admin-only text-red-600 hover:text-red-800"><i class="fa-solid fa-trash"></i></button>' +
             '</td></tr>';
-        }).join('') : '<tr><td colspan="8" class="text-center py-6 text-xs text-gray-400">Tiada rekod lembu.</td></tr>';
+        }).join('') : '<tr><td colspan="11" class="text-center py-6 text-xs text-gray-400">Tiada rekod lembu.</td></tr>';
       };
 
       window.renderCalves = function () {
@@ -1129,12 +1154,13 @@
         document.getElementById('cm-title').textContent = idx >= 0 ? 'Edit Rekod Lembu' : (isCalf ? 'Rekod Anak Lembu' : 'Daftar Lembu Baru');
         if (idx >= 0 && db.cattle[idx]) {
           var x = db.cattle[idx];
-          ['id','tag','name','owner','mother','calf','gender','breed','dob','status','vaccineDate','vaccineType','note'].forEach(function (k) {
+          ['id','tag','name','owner','category','mother','calf','gender','breed','color','price','dob','status','vaccineDate','vaccineType','note'].forEach(function (k) {
             var el = document.getElementById('cm-' + k.replace(/([A-Z])/g, '-$1').toLowerCase());
-            if (el) el.value = k === 'status' ? normStatus(x[k]) : (x[k] || '');
+            if (el) el.value = k === 'status' ? normStatus(x[k]) : (k === 'category' ? String(x[k] || '').toUpperCase() : (x[k] || ''));
           });
         } else {
-          ['id','tag','name','owner','mother','calf','vaccine-date','vaccine-type','note'].forEach(function (k) { document.getElementById('cm-' + k).value = ''; });
+          ['id','tag','name','owner','mother','calf','color','price','vaccine-date','vaccine-type','note'].forEach(function (k) { document.getElementById('cm-' + k).value = ''; });
+          document.getElementById('cm-category').value = isCalf ? 'ANAK' : '';
           document.getElementById('cm-dob').value = new Date().toISOString().split('T')[0];
           document.getElementById('cm-status').value = 'Hidup';
         }
@@ -1147,10 +1173,13 @@
           tag: document.getElementById('cm-tag').value.trim(),
           name: document.getElementById('cm-name').value.trim(),
           owner: document.getElementById('cm-owner').value.trim() || 'Atok Joe',
+          category: (document.getElementById('cm-category').value || '').toUpperCase(),
           mother: document.getElementById('cm-mother').value.trim(),
           calf: document.getElementById('cm-calf').value.trim(),
           gender: document.getElementById('cm-gender').value,
           breed: document.getElementById('cm-breed').value,
+          color: document.getElementById('cm-color').value.trim(),
+          price: document.getElementById('cm-price').value.trim(),
           dob: document.getElementById('cm-dob').value,
           status: normStatus(document.getElementById('cm-status').value),
           vaccineDate: document.getElementById('cm-vaccine-date').value,
@@ -1325,10 +1354,10 @@
 
       function downloadFile(content, name, mime) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type: mime })); a.download = name; a.click(); }
       window.exportCSV = function () {
-        var rows = ['ID,Tag,Nama,Pemilik,Ibu,Anak,Jantina,Baka,TarikhLahir,Status,TarikhVaksin,JenisVaksin'].concat(db.cattle.map(function (x) { return [x.id, x.tag || '', x.name || '', x.owner || '', x.mother || '', x.calf || '', x.gender || '', x.breed || '', x.dob || '', normStatus(x.status), x.vaccineDate || '', x.vaccineType || ''].join(','); }));
+        var rows = ['ID,Tag,Nama,Pemilik,Kategori,Ibu,Anak,Jantina,Baka,Warna,Harga,TarikhLahir,Status,TarikhVaksin,JenisVaksin'].concat(db.cattle.map(function (x) { return [x.id, x.tag || '', x.name || '', x.owner || '', x.category || '', x.mother || '', x.calf || '', x.gender || '', x.breed || '', x.color || '', x.price || '', x.dob || '', normStatus(x.status), x.vaccineDate || '', x.vaccineType || ''].join(','); }));
         downloadFile(rows.join('\n'), 'FARM_ATOK_JOE.csv', 'text/csv');
       };
-      window.downloadTemplate = function () { downloadFile('ID,Tag,Nama,Pemilik,Ibu,Anak,Jantina,Baka,TarikhLahir,Status,TarikhVaksin,JenisVaksin\nAJ-099,T99,Bintang,Atok Joe,Mawar,,Betina,Brahman,2025-02-01,Hidup,2026-01-10,FMD\n', 'Templat_Lembu.csv', 'text/csv'); };
+      window.downloadTemplate = function () { downloadFile('ID,Tag,Nama,Pemilik,Kategori,Ibu,Anak,Jantina,Baka,Warna,Harga,TarikhLahir,Status,TarikhVaksin,JenisVaksin\nAJ-099,T99,Bintang,Atok Joe,ANAK,Mawar,,Betina,Brahman,Coklat,3500,2025-02-01,Hidup,2026-01-10,FMD\n', 'Templat_Lembu.csv', 'text/csv'); };
       window.importCSV = function (e) {
         var f = e && e.target && e.target.files ? e.target.files[0] : null;
         if (!f) return;
@@ -1343,7 +1372,19 @@
           var headers = parseLine(firstLine).map(function (h) { return (h || '').toLowerCase().replace(/[^a-z0-9]/g, ''); });
           function idxOf(keys, fallback) { for (var k = 0; k < keys.length; k++) { var idx = headers.indexOf(keys[k]); if (idx !== -1) return idx; } return fallback; }
           function normDate(v) { var s = (v || '').trim(); var dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/); return dmy ? (dmy[3] + '-' + String(dmy[2]).padStart(2, '0') + '-' + String(dmy[1]).padStart(2, '0')) : s; }
-          var iId = idxOf(['bil', 'id'], 0), iOwner = idxOf(['namapemilik', 'pemilik'], 1), iName = idxOf(['namalembu', 'nama'], 2), iGender = idxOf(['jantina'], 3), iCalf = idxOf(['namaanak', 'anak'], 4), iBreed = idxOf(['baka'], 6), iDob = idxOf(['tarikhlahir', 'dob'], 7), iStatus = idxOf(['status'], 8), iNote = idxOf(['catatan', 'tarikhrawatandanketerangan'], 9);
+          var iId = idxOf(['bil', 'id'], 0);
+          var iOwner = idxOf(['namapemilik', 'pemilik'], 1);
+          var iName = idxOf(['namalembu', 'nama'], 2);
+          var iCat = idxOf(['kategori', 'category'], -1);
+          var iMother = idxOf(['namaibu', 'ibu', 'mother'], -1);
+          var iGender = idxOf(['jantina'], 3);
+          var iCalf = idxOf(['namaanak', 'anak'], 4);
+          var iBreed = idxOf(['baka'], 6);
+          var iDob = idxOf(['tarikhlahir', 'dob'], 7);
+          var iStatus = idxOf(['status'], 8);
+          var iNote = idxOf(['catatan', 'tarikhrawatandanketerangan'], 9);
+          var iPrice = idxOf(['harga', 'price'], -1);
+          var iColor = idxOf(['warna', 'color'], -1);
           function normGender(v) { var g = (v || '').trim().toUpperCase(); return (g === 'B' || g === 'BETINA') ? 'Betina' : ((g === 'J' || g === 'JANTAN') ? 'Jantan' : ((v || '').trim() || 'Jantan')); }
           var added = 0;
           lines.slice(1).forEach(function (line) {
@@ -1352,7 +1393,11 @@
             if (!idVal && !nameVal) return;
             var breedVal = (p[iBreed] || '').trim() || 'Brahman';
             if (db.breeds.indexOf(breedVal) === -1) db.breeds.push(breedVal);
-            db.cattle.push({ id: idVal || ('AJ-' + (db.cattle.length + 1)), tag: '', name: nameVal, owner: (p[iOwner] || '').trim() || 'Atok Joe', mother: '', calf: (p[iCalf] || '').trim(), gender: normGender(p[iGender]), breed: breedVal, dob: normDate(p[iDob]), status: normStatus(p[iStatus]), vaccineDate: '', vaccineType: '', note: (p[iNote] || '').trim() });
+            var catVal = iCat !== -1 ? (p[iCat] || '').trim().toUpperCase() : '';
+            var motherVal = iMother !== -1 ? (p[iMother] || '').trim() : '';
+            var priceVal = iPrice !== -1 ? (p[iPrice] || '').trim() : '';
+            var colorVal = iColor !== -1 ? (p[iColor] || '').trim() : '';
+            db.cattle.push({ id: idVal || ('AJ-' + (db.cattle.length + 1)), tag: '', name: nameVal, owner: (p[iOwner] || '').trim() || 'Atok Joe', category: catVal, mother: motherVal, calf: (p[iCalf] || '').trim(), gender: normGender(p[iGender]), breed: breedVal, color: colorVal, price: priceVal, dob: normDate(p[iDob]), status: normStatus(p[iStatus]), vaccineDate: '', vaccineType: '', note: (p[iNote] || '').trim() });
             added++;
           });
           saveDB(); window.renderAll(); toast(added + ' rekod CSV berjaya diimport.');
