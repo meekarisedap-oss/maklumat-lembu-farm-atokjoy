@@ -785,7 +785,12 @@
         if (s === 'MATI' || s === 'DEAD' || s === 'KORBAN' || s === 'LUPUS') return 'Mati';
         if (s === 'DIJUAL' || s === 'JUAL' || s === 'SOLD') return 'Dijual';
         if (s === 'HIDUP' || s === 'ALIVE' || s === 'AKTIF') return 'Hidup';
+        if (s === 'TIADA' || s === 'TIDAK AKTIF' || s === 'LUPUS') return 'Mati';
         return 'Hidup';
+      }
+
+      function normOwnerKey(v) {
+        return String(v || '').trim().replace(/\s+/g, ' ').toLowerCase();
       }
 
       function normalizeMYPhone(raw) {
@@ -1395,6 +1400,7 @@
           }
           var added = 0;
           var updated = 0;
+          var importedKeys = {};
           lines.slice(1).forEach(function (line) {
             var p = parseLine(line);
             var idVal = (p[iId] || '').trim();
@@ -1412,7 +1418,7 @@
             var genderVal = rawGender
               ? normGender(rawGender, rawCalfGender ? normGender(rawCalfGender) : '')
               : (rawCalfGender ? normGender(rawCalfGender) : '-');
-            var ownerVal = (p[iOwner] || '').trim() || 'Atok Joe';
+            var ownerVal = (p[iOwner] || '').trim().replace(/\s+/g, ' ') || 'Atok Joe';
             var statusVal = normStatus(p[iStatus]);
             var rec = {
               id: idVal || ('AJ-' + (db.cattle.length + 1)),
@@ -1432,10 +1438,15 @@
               vaccineType: '',
               note: (p[iNote] || '').trim()
             };
-            var existingIdx = idVal
+            var ownerKey = normOwnerKey(ownerVal);
+            var idKey = String(rec.id || '').trim().toLowerCase();
+            var compositeKey = idKey + '|' + ownerKey;
+            importedKeys[compositeKey] = true;
+
+            var existingIdx = idKey
               ? db.cattle.findIndex(function (c) {
-                  return String(c.id || '').trim().toLowerCase() === idVal.toLowerCase() &&
-                         String(c.owner || '').trim().toLowerCase() === ownerVal.toLowerCase();
+                  return String(c.id || '').trim().toLowerCase() === idKey &&
+                         normOwnerKey(c.owner) === ownerKey;
                 })
               : -1;
             if (existingIdx !== -1) {
@@ -1445,6 +1456,18 @@
               db.cattle.push(rec);
               added++;
             }
+          });
+          // Buang rekod lama milik pemilik yang diimport jika ID-nya tiada dalam CSV ini (cegah baki rekod lama/berganda)
+          var importedOwners = {};
+          db.cattle.forEach(function (c) {
+            var k = String(c.id || '').trim().toLowerCase() + '|' + normOwnerKey(c.owner);
+            if (importedKeys[k]) importedOwners[normOwnerKey(c.owner)] = true;
+          });
+          db.cattle = db.cattle.filter(function (c) {
+            var oKey = normOwnerKey(c.owner);
+            if (!importedOwners[oKey]) return true;
+            var k = String(c.id || '').trim().toLowerCase() + '|' + oKey;
+            return !!importedKeys[k];
           });
           saveDB(); window.renderAll(); toast(added + ' baru, ' + updated + ' dikemas kini dari CSV.');
           if (e.target) e.target.value = '';
