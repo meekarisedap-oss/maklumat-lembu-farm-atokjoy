@@ -806,6 +806,15 @@
         return String(v || '').trim().replace(/\s+/g, ' ').toLowerCase();
       }
 
+      function pickBestOwnerLabel(currentLabel, candidate) {
+        var c = String(candidate || '').trim().replace(/\s+/g, ' ');
+        if (!c) return currentLabel;
+        if (!currentLabel) return c;
+        // Utamakan nama yang lebih panjang / tidak semua huruf kecil jika sama makna
+        if (c.length > currentLabel.length) return c;
+        return currentLabel;
+      }
+
       function normalizeMYPhone(raw) {
         var p = String(raw || '').replace(/\D/g, '');
         if (!p) return '';
@@ -1182,9 +1191,10 @@
         var cattleList = Array.isArray(db.cattle) ? db.cattle : [];
         var map = {};
         cattleList.forEach(function (x) {
-          var o = String(x && x.owner ? x.owner : '').trim() || 'Tiada Pemilik';
+          var o = String(x && x.owner ? x.owner : '').trim().replace(/\s+/g, ' ') || 'Tiada Pemilik';
           var key = normOwnerKey(o);
-          if (!map[key]) map[key] = { label: o, items: [] };
+          if (!map[key]) map[key] = { key: key, label: o, items: [] };
+          else map[key].label = pickBestOwnerLabel(map[key].label, o);
           map[key].items.push(x);
         });
         var owners = Object.keys(map)
@@ -1199,7 +1209,7 @@
           var alive = list.filter(function (x) { return normStatus(x.status) === 'Hidup'; }).length;
           var dead = list.filter(function (x) { return normStatus(x.status) === 'Mati'; }).length;
           var sold = list.filter(function (x) { return normStatus(x.status) === 'Dijual'; }).length;
-          var safeAttr = escapeAttr(o);
+          var safeAttr = escapeAttr(entry.key);
           return '<div class="card-surface p-4 rounded-2xl space-y-3">' +
             '<div class="flex flex-wrap justify-between items-center gap-2 border-b pb-2.5">' +
               '<div>' +
@@ -1207,8 +1217,8 @@
                 '<div class="text-xs text-gray-500">Jumlah: <b>' + list.length + '</b> (Hidup: ' + alive + ', Mati: ' + dead + ', Dijual: ' + sold + ')</div>' +
               '</div>' +
               '<div class="flex gap-2">' +
-                '<button type="button" data-owner="' + safeAttr + '" onclick="window.printOwner(this.dataset.owner)" class="px-3.5 py-1.5 bg-forest-900 text-white text-xs font-bold rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-print"></i> Cetak Pemilik (Landscape)</button>' +
-                '<button type="button" data-owner="' + safeAttr + '" onclick="window.openWaModal(this.dataset.owner)" class="px-3.5 py-1.5 bg-emerald-600 text-white text-xs font-bold rounded-xl flex items-center gap-1.5"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>' +
+                '<button type="button" data-owner-key="' + safeAttr + '" onclick="window.printOwner(this.dataset.ownerKey)" class="px-3.5 py-1.5 bg-forest-900 text-white text-xs font-bold rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-print"></i> Cetak Pemilik (Landscape)</button>' +
+                '<button type="button" data-owner="' + escapeAttr(o) + '" onclick="window.openWaModal(this.dataset.owner)" class="px-3.5 py-1.5 bg-emerald-600 text-white text-xs font-bold rounded-xl flex items-center gap-1.5"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>' +
               '</div>' +
             '</div>' +
             '<div class="overflow-x-auto rounded-xl border border-gray-200">' +
@@ -1469,15 +1479,18 @@
       window.printOwner = function (o) {
         var targetKey = normOwnerKey(o);
         var list = (db.cattle || []).filter(function (x) { return normOwnerKey(x.owner) === targetKey; });
-        var displayOwner = (list[0] && list[0].owner) || o || 'Tiada Pemilik';
+        var displayOwner = '';
+        list.forEach(function (x) { displayOwner = pickBestOwnerLabel(displayOwner, x.owner); });
+        if (!displayOwner) displayOwner = o || 'Tiada Pemilik';
         printDoc('Profil Pemilik: ' + displayOwner + ' (' + list.length + ' ekor)', '<div class="print-owner-block"><table><thead><tr><th>ID &amp; Nama</th><th>Status</th><th>Ibu</th><th>Anak</th><th>Baka</th><th>Tarikh Lahir</th><th>Umur</th></tr></thead><tbody>' + buildOwnerTableRows(list) + '</tbody></table></div>');
       };
       window.printAllOwners = function () {
         var map = {};
         (db.cattle || []).forEach(function (x) {
-          var o = String(x.owner || '').trim() || 'Tiada Pemilik';
+          var o = String(x.owner || '').trim().replace(/\s+/g, ' ') || 'Tiada Pemilik';
           var key = normOwnerKey(o);
           if (!map[key]) map[key] = { label: o, items: [] };
+          else map[key].label = pickBestOwnerLabel(map[key].label, o);
           map[key].items.push(x);
         });
         var keys = Object.keys(map).sort(function (a, b) { return map[a].label.localeCompare(map[b].label, 'ms'); });
@@ -1528,6 +1541,9 @@
           var added = 0;
           var updated = 0;
           var importedKeys = {};
+          var rowOwnerById = {};
+          var lastOwner = '';
+          var lastParentId = '';
           lines.slice(1).forEach(function (line) {
             var p = parseLine(line);
             var idVal = (p[iId] || '').trim();
@@ -1545,7 +1561,27 @@
             var genderVal = rawGender
               ? normGender(rawGender, rawCalfGender ? normGender(rawCalfGender) : '')
               : (rawCalfGender ? normGender(rawCalfGender) : '-');
-            var ownerVal = (p[iOwner] || '').trim().replace(/\s+/g, ' ') || 'Atok Joe';
+            var rawOwner = (p[iOwner] || '').trim().replace(/\s+/g, ' ');
+            var parentMatch = idVal.match(/^([A-Za-z0-9]+)-[A-Za-z0-9]+$/);
+            var baseId = parentMatch ? parentMatch[1] : '';
+            var inheritedOwner = '';
+            if (!rawOwner && baseId) {
+              var baseKey = baseId.toLowerCase();
+              if (rowOwnerById[baseKey]) {
+                inheritedOwner = rowOwnerById[baseKey];
+              } else {
+                var parentRec = db.cattle.find(function (c) {
+                  return String(c.id || '').trim().toLowerCase() === baseKey;
+                });
+                if (parentRec && parentRec.owner && normOwnerKey(parentRec.owner) !== 'atok joe') {
+                  inheritedOwner = parentRec.owner;
+                }
+              }
+            }
+            var ownerVal = rawOwner || inheritedOwner || (lastOwner && normOwnerKey(lastOwner) !== 'atok joe' ? lastOwner : '') || 'Tiada Pemilik';
+            if (rawOwner && normOwnerKey(rawOwner) !== 'atok joe') lastOwner = rawOwner;
+            if (idVal && ownerVal !== 'Tiada Pemilik') rowOwnerById[idVal.toLowerCase()] = ownerVal;
+            if (!parentMatch && idVal) lastParentId = idVal;
             var statusVal = normStatus(p[iStatus]);
             var rec = {
               id: idVal || ('AJ-' + (db.cattle.length + 1)),
@@ -1553,7 +1589,7 @@
               name: nameVal,
               owner: ownerVal,
               category: catVal,
-              mother: motherVal,
+              mother: motherVal || (parentMatch && lastParentId === baseId ? baseId : ''),
               calf: calfVal,
               gender: genderVal,
               breed: breedVal,
