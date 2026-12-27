@@ -1375,45 +1375,204 @@
         var dt = document.getElementById('s-date');
         if (dt && !dt.value) dt.value = new Date().toISOString().split('T')[0];
         document.getElementById('sales-tbody').innerHTML = db.sales.length ? db.sales.map(function (s, i) {
-          return '<tr><td class="px-4 py-3">' + window.formatDateDDMMYYYY(s.date) + '</td><td class="px-4 py-3 font-bold">' + s.cattleId + '</td><td class="px-4 py-3">' + s.seller + ' &rarr; ' + s.buyer + '</td><td class="px-4 py-3 font-bold text-emerald-700">RM ' + Number(s.price).toFixed(2) + '</td><td class="px-4 py-3 text-right space-x-2 whitespace-nowrap"><button type="button" onclick="window.printInvoice(' + i + ')" class="text-blue-700 hover:text-blue-900 font-bold text-xs"><i class="fa-solid fa-file-invoice-dollar"></i> Invois</button><button type="button" onclick="window.whatsappBuyer(' + i + ')" class="text-emerald-600 hover:text-emerald-800 font-bold text-xs"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button><button type="button" onclick="window.printSale(' + i + ')" class="text-forest-900 hover:text-gold-600 font-bold text-xs"><i class="fa-solid fa-print"></i> Cetak</button><button type="button" onclick="window.deleteSale(' + i + ')" class="admin-only text-red-600 hover:text-red-800 font-bold text-xs"><i class="fa-solid fa-trash"></i> Padam</button></td></tr>';
+          return '<tr><td class="px-4 py-3">' + window.formatDateDDMMYYYY(s.date) + '</td><td class="px-4 py-3 font-bold">' + s.cattleId + '</td><td class="px-4 py-3">' + s.seller + ' &rarr; ' + s.buyer + '</td><td class="px-4 py-3 font-bold text-emerald-700">RM ' + Number(s.price).toFixed(2) + '</td><td class="px-4 py-3 text-right space-x-2 whitespace-nowrap"><button type="button" onclick="window.printInvoiceAndSale(' + i + ')" class="text-purple-700 hover:text-purple-900 font-bold text-xs"><i class="fa-solid fa-print"></i> Invois + Surat</button><button type="button" onclick="window.printInvoice(' + i + ')" class="text-blue-700 hover:text-blue-900 font-bold text-xs"><i class="fa-solid fa-file-invoice-dollar"></i> Invois</button><button type="button" onclick="window.whatsappBuyer(' + i + ')" class="text-emerald-600 hover:text-emerald-800 font-bold text-xs"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button><button type="button" onclick="window.printSale(' + i + ')" class="text-forest-900 hover:text-gold-600 font-bold text-xs"><i class="fa-solid fa-file-signature"></i> Surat</button><button type="button" onclick="window.deleteSale(' + i + ')" class="admin-only text-red-600 hover:text-red-800 font-bold text-xs"><i class="fa-solid fa-trash"></i> Padam</button></td></tr>';
         }).join('') : '<tr><td colspan="5" class="text-center py-6 text-xs text-gray-400">Tiada rekod jual beli.</td></tr>';
+      };
+      function buildInvoiceHtml(s, i) {
+        var c = db.cattle.find(function (x) { return x.id === s.cattleId; }) || {};
+        var invNo = 'INV-' + String(s.cattleId || '').replace(/[^A-Za-z0-9]/g, '') + '-' + String(i + 1).padStart(3, '0');
+        var priceTxt = 'RM ' + Number(s.price || 0).toFixed(2);
+        return {
+          invNo: invNo,
+          html:
+          '<div style="border:2px solid #1B4332;padding:20px 22px;border-radius:8px;font-size:11px;line-height:1.55;color:#1F2937;background:#fff;box-sizing:border-box;min-height:252mm;display:flex;flex-direction:column;justify-content:space-between;">' +
+            '<div>' +
+              '<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #D4AF37;padding-bottom:12px;margin-bottom:16px;">' +
+                '<div>' +
+                  '<h3 style="margin:0;color:#1B4332;font-size:19px;text-transform:uppercase;letter-spacing:0.8px;">Invois Rasmi Jualan</h3>' +
+                  '<div style="font-size:10.5px;color:#555;margin-top:3px;">FARM @ ATOK JOE &ndash; LIVESTOCK PRO 2027</div>' +
+                '</div>' +
+                '<div style="text-align:right;font-size:11px;line-height:1.6;">' +
+                  '<div><b>No. Invois:</b> ' + escapeAttr(invNo) + '</div>' +
+                  '<div><b>Tarikh:</b> ' + window.formatDateDDMMYYYY(s.date) + '</div>' +
+                  '<div><b>Status:</b> <span style="color:#047857;font-weight:bold;border:1px solid #047857;padding:1px 6px;border-radius:4px;font-size:9.5px;">LUNAS / DIJUAL</span></div>' +
+                '</div>' +
+              '</div>' +
+              '<div style="display:flex;justify-content:space-between;gap:16px;margin-bottom:18px;font-size:11px;">' +
+                '<div style="width:48%;background:#F4F6F5;padding:10px 12px;border-radius:6px;border:1px solid #CBD5E1;">' +
+                  '<div style="font-weight:bold;color:#1B4332;margin-bottom:4px;text-transform:uppercase;font-size:10px;">Daripada (Penjual):</div>' +
+                  '<div style="font-size:12px;"><b>' + escapeAttr(s.seller || '-') + '</b></div>' +
+                  '<div style="font-size:10px;color:#555;margin-top:2px;">FARM @ ATOK JOE</div>' +
+                '</div>' +
+                '<div style="width:48%;background:#F4F6F5;padding:10px 12px;border-radius:6px;border:1px solid #CBD5E1;">' +
+                  '<div style="font-weight:bold;color:#1B4332;margin-bottom:4px;text-transform:uppercase;font-size:10px;">Kepada (Pembeli):</div>' +
+                  '<div style="font-size:12px;"><b>' + escapeAttr(s.buyer || '-') + '</b></div>' +
+                  (db.phones[s.buyer] ? '<div style="font-size:10px;color:#555;margin-top:2px;">Tel: ' + escapeAttr(db.phones[s.buyer]) + '</div>' : '') +
+                '</div>' +
+              '</div>' +
+              '<table style="width:100%;border-collapse:collapse;margin-bottom:16px;font-size:11px;">' +
+                '<thead><tr style="background:#1B4332;color:#fff;"><th style="padding:8px 10px;text-align:left;width:16%;">ID</th><th style="padding:8px 10px;text-align:left;width:49%;">Butiran Haiwan Ternakan</th><th style="padding:8px 10px;text-align:center;width:15%;">Kuantiti</th><th style="padding:8px 10px;text-align:right;width:20%;">Harga (RM)</th></tr></thead>' +
+                '<tbody>' +
+                  '<tr>' +
+                    '<td style="padding:10px;font-weight:bold;vertical-align:top;">' + escapeAttr(s.cattleId || '-') + '</td>' +
+                    '<td style="padding:10px;"><b>' + escapeAttr(c.name || c.calf || '-') + '</b><br><span style="color:#555;font-size:10px;">Baka: ' + escapeAttr(c.breed || '-') + ' | Jantina: ' + escapeAttr(c.gender || '-') + (c.color ? ' | Warna: ' + escapeAttr(c.color) : '') + ' | Umur: ' + escapeAttr(ageInfo(c.dob).text) + '</span></td>' +
+                    '<td style="padding:10px;text-align:center;vertical-align:top;">1 ekor</td>' +
+                    '<td style="padding:10px;text-align:right;font-weight:bold;vertical-align:top;">' + Number(s.price || 0).toFixed(2) + '</td>' +
+                  '</tr>' +
+                '</tbody>' +
+                '<tfoot>' +
+                  '<tr style="background:#FDF9EE;">' +
+                    '<td colspan="3" style="padding:10px;text-align:right;font-weight:bold;color:#1B4332;font-size:12.5px;">JUMLAH KESELURUHAN</td>' +
+                    '<td style="padding:10px;text-align:right;font-weight:bold;color:#1B4332;font-size:13px;">' + priceTxt + '</td>' +
+                  '</tr>' +
+                '</tfoot>' +
+              '</table>' +
+              '<div style="background:#F8FAFC;border:1px solid #CBD5E1;border-radius:6px;padding:10px 12px;font-size:10px;color:#334155;">' +
+                '<b>Nota &amp; Pengesahan:</b> Pembayaran penuh sebanyak <b>' + priceTxt + '</b> telah disahkan. Dokumen ini adalah resit dan invois rasmi bagi urusan jual beli ternakan yang telah dipersetujui.' +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<table style="width:100%;border-collapse:collapse;margin-top:20px;table-layout:fixed;">' +
+                '<tr>' +
+                  '<td style="width:33.3%;text-align:center;vertical-align:bottom;border:1px solid #CBD5E1;padding:10px;">' +
+                    '<div style="font-size:10px;font-weight:bold;color:#1B4332;margin-bottom:6px;">DITERIMA OLEH (PENJUAL)</div>' +
+                    (s.sigS ? '<img src="' + s.sigS + '" style="height:64px;max-width:100%;object-fit:contain;margin:0 auto 6px;display:block;" />' : '<div style="height:64px;"></div>') +
+                    '<div style="border-top:1px solid #334155;padding-top:4px;font-size:10px;font-weight:bold;">' + escapeAttr(s.seller || '-') + '</div>' +
+                  '</td>' +
+                  '<td style="width:33.3%;text-align:center;vertical-align:bottom;border:1px solid #CBD5E1;padding:10px;">' +
+                    '<div style="font-size:10px;font-weight:bold;color:#1B4332;margin-bottom:6px;">DISAHKAN OLEH (PEMBELI)</div>' +
+                    (s.sigB ? '<img src="' + s.sigB + '" style="height:64px;max-width:100%;object-fit:contain;margin:0 auto 6px;display:block;" />' : '<div style="height:64px;"></div>') +
+                    '<div style="border-top:1px solid #334155;padding-top:4px;font-size:10px;font-weight:bold;">' + escapeAttr(s.buyer || '-') + '</div>' +
+                  '</td>' +
+                  '<td style="width:33.3%;text-align:center;vertical-align:bottom;border:1px solid #CBD5E1;padding:10px;">' +
+                    '<div style="font-size:10px;font-weight:bold;color:#1B4332;margin-bottom:6px;">SAKSI TRANSAKSI</div>' +
+                    (s.sigW ? '<img src="' + s.sigW + '" style="height:64px;max-width:100%;object-fit:contain;margin:0 auto 6px;display:block;" />' : '<div style="height:64px;"></div>') +
+                    '<div style="border-top:1px solid #334155;padding-top:4px;font-size:10px;font-weight:bold;">Saksi Rasmi</div>' +
+                  '</td>' +
+                '</tr>' +
+              '</table>' +
+              '<p style="font-size:9.5px;color:#555;margin:12px 0 0;text-align:center;border-top:1px dashed #CBD5E1;padding-top:8px;">Invois rasmi ini dijana oleh sistem <b>FARM @ ATOK JOE &ndash; LIVESTOCK PRO 2027</b>. Terima kasih atas kepercayaan dan urusan jual beli anda.</p>' +
+            '</div>' +
+          '</div>'
+        };
+      }
+
+      function buildSaleHtml(s, i) {
+        var c = db.cattle.find(function (x) { return x.id === s.cattleId; }) || {};
+        var refNo = 'JB-' + String(s.cattleId || '').replace(/[^A-Za-z0-9]/g, '') + '-' + String(i + 1).padStart(3, '0');
+        var priceTxt = 'RM ' + Number(s.price || 0).toFixed(2);
+        return {
+          refNo: refNo,
+          html:
+          '<div style="border:2px solid #1B4332;padding:18px 22px;border-radius:8px;font-size:11px;line-height:1.55;color:#1F2937;background:#fff;box-sizing:border-box;min-height:252mm;display:flex;flex-direction:column;justify-content:space-between;">' +
+            '<div>' +
+              '<div style="text-align:center;margin-bottom:12px;border-bottom:2px solid #D4AF37;padding-bottom:10px;">' +
+                '<h3 style="margin:0;color:#1B4332;font-size:17px;letter-spacing:0.6px;text-transform:uppercase;">Surat Perjanjian &amp; Akad Jual Beli Lembu</h3>' +
+                '<p style="margin:4px 0 0;font-size:10.5px;color:#555;">No. Rujukan Rasmi: <b>' + escapeAttr(refNo) + '</b> &nbsp;|&nbsp; Tarikh Perjanjian: <b>' + window.formatDateDDMMYYYY(s.date) + '</b></p>' +
+              '</div>' +
+              '<p style="margin:0 0 12px;text-align:justify;">Bahawasanya surat perjanjian rasmi ini dimeterai pada tarikh <b>' + window.formatDateDDMMYYYY(s.date) + '</b> di antara <b>' + escapeAttr(s.seller || '-') + '</b> (selepas ini disebut sebagai <b>&ldquo;PENJUAL&rdquo;</b>) dan <b>' + escapeAttr(s.buyer || '-') + '</b> (selepas ini disebut sebagai <b>&ldquo;PEMBELI&rdquo;</b>).</p>' +
+              '<table style="width:100%;border-collapse:collapse;margin-bottom:14px;font-size:10.5px;">' +
+                '<thead><tr style="background:#1B4332;color:#fff;"><th colspan="4" style="padding:6px 10px;border:1px solid #1B4332;text-transform:uppercase;">Butiran Haiwan Ternakan Yang Dijual Beli</th></tr></thead>' +
+                '<tbody>' +
+                  '<tr><td style="width:20%;font-weight:bold;background:#F4F6F5;padding:6px 8px;">ID / Bil</td><td style="width:30%;padding:6px 8px;">' + escapeAttr(s.cattleId || '-') + '</td><td style="width:20%;font-weight:bold;background:#F4F6F5;padding:6px 8px;">Nama Lembu</td><td style="width:30%;padding:6px 8px;">' + escapeAttr(c.name || c.calf || '-') + '</td></tr>' +
+                  '<tr><td style="font-weight:bold;background:#F4F6F5;padding:6px 8px;">Baka</td><td style="padding:6px 8px;">' + escapeAttr(c.breed || '-') + '</td><td style="font-weight:bold;background:#F4F6F5;padding:6px 8px;">Jantina</td><td style="padding:6px 8px;">' + escapeAttr(c.gender || '-') + '</td></tr>' +
+                  '<tr><td style="font-weight:bold;background:#F4F6F5;padding:6px 8px;">Warna</td><td style="padding:6px 8px;">' + escapeAttr(c.color || '-') + '</td><td style="font-weight:bold;background:#F4F6F5;padding:6px 8px;">Umur</td><td style="padding:6px 8px;">' + escapeAttr(ageInfo(c.dob).text) + '</td></tr>' +
+                  '<tr><td style="font-weight:bold;background:#F4F6F5;padding:6px 8px;">Penjual</td><td style="padding:6px 8px;">' + escapeAttr(s.seller || '-') + '</td><td style="font-weight:bold;background:#F4F6F5;padding:6px 8px;">Harga Jualan</td><td style="font-weight:bold;color:#1B4332;font-size:12.5px;padding:6px 8px;">' + priceTxt + '</td></tr>' +
+                '</tbody>' +
+              '</table>' +
+              '<div style="margin-bottom:14px;">' +
+                '<div style="font-weight:bold;color:#1B4332;margin-bottom:4px;text-transform:uppercase;font-size:10.5px;">Terma &amp; Syarat Perjanjian:</div>' +
+                '<ol style="margin:0;padding-left:20px;font-size:10.5px;line-height:1.6;">' +
+                  '<li>Penjual mengesahkan bahawa lembu tersebut adalah hak milik sah penjual dan bebas daripada sebarang tuntutan pihak ketiga atau hutang.</li>' +
+                  '<li>Pembeli telah memeriksa keadaan fizikal serta kesihatan lembu tersebut dan bersetuju membelinya dalam keadaan sedia ada (<i>as-is where-is basis</i>).</li>' +
+                  '<li>Setelah bayaran penuh sebanyak <b>' + priceTxt + '</b> dijelaskan dan serahan dilakukan, hak milik serta segala risiko terhadap lembu tersebut berpindah sepenuhnya kepada Pembeli.</li>' +
+                  '<li>Kedua-dua pihak bersetuju menyelesaikan segala urusan dengan baik dan surat ini menjadi bukti sah transaksi di hadapan saksi.</li>' +
+                '</ol>' +
+              '</div>' +
+              '<div style="background:#FDF9EE;border:1.5px solid #D4AF37;border-radius:6px;padding:10px 14px;margin-bottom:14px;font-size:10.5px;">' +
+                '<div style="font-weight:bold;color:#1B4332;margin-bottom:5px;text-transform:uppercase;">Akad Jual Beli (Ijab &amp; Qabul Secara Islam)</div>' +
+                '<p style="margin:0 0 6px;"><b>Ijab (Penjual):</b> &ldquo;Saya, <b>' + escapeAttr(s.seller || '................') + '</b>, dengan ini menjual lembu bernombor ID <b>' + escapeAttr(s.cattleId || '-') + '</b> (' + escapeAttr(c.name || c.calf || '-') + ') ini kepada <b>' + escapeAttr(s.buyer || '................') + '</b> dengan harga <b>' + priceTxt + '</b> tunai.&rdquo;</p>' +
+                '<p style="margin:0;"><b>Qabul (Pembeli):</b> &ldquo;Saya, <b>' + escapeAttr(s.buyer || '................') + '</b>, menerima dan bersetuju membeli lembu tersebut dengan harga <b>' + priceTxt + '</b> tunai dengan kerelaan hati saya.&rdquo;</p>' +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<table style="width:100%;border-collapse:collapse;margin-top:10px;table-layout:fixed;">' +
+                '<tr>' +
+                  '<td style="width:33.3%;text-align:center;vertical-align:bottom;border:1px solid #CBD5E1;padding:10px;">' +
+                    '<div style="font-size:10px;font-weight:bold;color:#1B4332;margin-bottom:6px;">TANDATANGAN PENJUAL</div>' +
+                    (s.sigS ? '<img src="' + s.sigS + '" style="height:64px;max-width:100%;object-fit:contain;margin:0 auto 6px;display:block;" />' : '<div style="height:64px;"></div>') +
+                    '<div style="border-top:1px solid #334155;padding-top:4px;font-size:10px;font-weight:bold;">' + escapeAttr(s.seller || '-') + '</div>' +
+                  '</td>' +
+                  '<td style="width:33.3%;text-align:center;vertical-align:bottom;border:1px solid #CBD5E1;padding:10px;">' +
+                    '<div style="font-size:10px;font-weight:bold;color:#1B4332;margin-bottom:6px;">TANDATANGAN PEMBELI</div>' +
+                    (s.sigB ? '<img src="' + s.sigB + '" style="height:64px;max-width:100%;object-fit:contain;margin:0 auto 6px;display:block;" />' : '<div style="height:64px;"></div>') +
+                    '<div style="border-top:1px solid #334155;padding-top:4px;font-size:10px;font-weight:bold;">' + escapeAttr(s.buyer || '-') + '</div>' +
+                  '</td>' +
+                  '<td style="width:33.3%;text-align:center;vertical-align:bottom;border:1px solid #CBD5E1;padding:10px;">' +
+                    '<div style="font-size:10px;font-weight:bold;color:#1B4332;margin-bottom:6px;">TANDATANGAN SAKSI</div>' +
+                    (s.sigW ? '<img src="' + s.sigW + '" style="height:64px;max-width:100%;object-fit:contain;margin:0 auto 6px;display:block;" />' : '<div style="height:64px;"></div>') +
+                    '<div style="border-top:1px solid #334155;padding-top:4px;font-size:10px;font-weight:bold;">Saksi Transaksi</div>' +
+                  '</td>' +
+                '</tr>' +
+              '</table>' +
+              '<p style="font-size:9.5px;color:#555;margin:10px 0 0;text-align:center;">Dokumen rasmi dijana oleh <b>FARM @ ATOK JOE &ndash; LIVESTOCK PRO 2027</b>. Simpan sebagai rekod PDF/cetak untuk rujukan bersama.</p>' +
+            '</div>' +
+          '</div>'
+        };
+      }
+
+      window.printInvoice = function (i) {
+        var s = db.sales[i];
+        if (!s) return;
+        var inv = buildInvoiceHtml(s, i);
+        printDoc('Invois Jualan Rasmi - ' + inv.invNo, inv.html, 'portrait');
+      };
+
+      window.deleteSale = function (i) {
+        if (i < 0 || i >= db.sales.length) return;
+        db.sales.splice(i, 1);
+        saveDB();
+        window.renderAll();
+        toast('Rekod surat jual beli dipadam.');
+      };
+
+      window.printSale = function (i) {
+        var s = db.sales[i];
+        if (!s) return;
+        var sale = buildSaleHtml(s, i);
+        printDoc('Surat Perjanjian & Akad Jual Beli Lembu - ' + sale.refNo, sale.html, 'portrait');
+      };
+
+      window.printInvoiceAndSale = function (i) {
+        var s = db.sales[i];
+        if (!s) return;
+        var inv = buildInvoiceHtml(s, i);
+        var sale = buildSaleHtml(s, i);
+        var combined = inv.html + '<div class="print-page-break"></div>' + sale.html;
+        printDoc('Invois & Surat Perjanjian Jual Beli - ' + inv.invNo, combined, 'portrait');
       };
 
       window.whatsappBuyer = function (i) {
         var s = db.sales[i];
         if (!s) return;
-        var c = db.cattle.find(function (x) { return x.id === s.cattleId; }) || {};
+        var buyer = s.buyer || 'Pembeli';
+        var phone = normalizeMYPhone(db.phones[buyer] || '');
         var invNo = 'INV-' + String(s.cattleId || '').replace(/[^A-Za-z0-9]/g, '') + '-' + String(i + 1).padStart(3, '0');
         var priceTxt = 'RM ' + Number(s.price || 0).toFixed(2);
-        var p = normalizeMYPhone(db.phones[s.buyer] || '');
-        if (!p || p.length < 10) {
-          toast('No. telefon pembeli tiada. Sila kemas kini di borang WhatsApp.');
-          window.openWaModal('');
-          document.getElementById('wa-msg').value =
-            '*FARM @ ATOK JOE – INVOIS JUALAN LEMBU*\n' +
-            'No. Invois: ' + invNo + '\n' +
-            'Tarikh: ' + window.formatDateDDMMYYYY(s.date) + '\n' +
-            'Pembeli: ' + (s.buyer || '-') + '\n' +
-            'Penjual: ' + (s.seller || '-') + '\n\n' +
-            '*Butiran Ternakan:*\n' +
-            'ID: ' + (s.cattleId || '-') + ' (' + (c.name || c.calf || '-') + ')\n' +
-            'Baka: ' + (c.breed || '-') + ' | Jantina: ' + (c.gender || '-') + '\n' +
-            'Jumlah Bayaran: *' + priceTxt + '*\n\n' +
-            'Terima kasih kerana berurusan dengan kami.';
-          return;
-        }
         var msg =
-          '*FARM @ ATOK JOE – INVOIS JUALAN LEMBU*\n' +
+          '*FARM @ ATOK JOE – LIVESTOCK PRO 2027*\n' +
           'No. Invois: ' + invNo + '\n' +
           'Tarikh: ' + window.formatDateDDMMYYYY(s.date) + '\n' +
-          'Pembeli: ' + (s.buyer || '-') + '\n' +
-          'Penjual: ' + (s.seller || '-') + '\n\n' +
-          '*Butiran Ternakan:*\n' +
-          'ID: ' + (s.cattleId || '-') + ' (' + (c.name || c.calf || '-') + ')\n' +
-          'Baka: ' + (c.breed || '-') + ' | Jantina: ' + (c.gender || '-') + '\n' +
-          'Jumlah Bayaran: *' + priceTxt + '*\n\n' +
-          'Terima kasih kerana berurusan dengan kami.';
-        window.open('https://wa.me/' + p + '?text=' + encodeURIComponent(msg), '_blank');
+          'ID Lembu: ' + (s.cattleId || '-') + '\n' +
+          'Penjual: ' + (s.seller || '-') + '\n' +
+          'Pembeli: ' + buyer + '\n' +
+          'Jumlah: ' + priceTxt + '\n' +
+          'Terima kasih atas urusan jual beli anda.';
+        var url = phone
+          ? ('https://wa.me/' + phone + '?text=' + encodeURIComponent(msg))
+          : ('https://wa.me/?text=' + encodeURIComponent(msg));
+        if (!phone) toast('No. WhatsApp pembeli tiada; membuka WhatsApp dengan mesej siap diisi.');
+        window.open(url, '_blank');
       };
 
       window.printInvoice = function (i) {
@@ -1423,49 +1582,76 @@
         var invNo = 'INV-' + String(s.cattleId || '').replace(/[^A-Za-z0-9]/g, '') + '-' + String(i + 1).padStart(3, '0');
         var priceTxt = 'RM ' + Number(s.price || 0).toFixed(2);
         var html =
-          '<div style="border:1.5px solid #1B4332;padding:16px;border-radius:8px;font-size:11px;line-height:1.5;color:#1F2937;">' +
-            '<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #D4AF37;padding-bottom:10px;margin-bottom:12px;">' +
-              '<div>' +
-                '<h3 style="margin:0;color:#1B4332;font-size:16px;text-transform:uppercase;letter-spacing:0.5px;">Invois Jualan</h3>' +
-                '<div style="font-size:10px;color:#555;margin-top:2px;">FARM @ ATOK JOE – LIVESTOCK PRO 2027</div>' +
+          '<div style="border:2px solid #1B4332;padding:20px 22px;border-radius:8px;font-size:11px;line-height:1.55;color:#1F2937;background:#fff;box-sizing:border-box;min-height:252mm;display:flex;flex-direction:column;justify-content:space-between;">' +
+            '<div>' +
+              '<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #D4AF37;padding-bottom:12px;margin-bottom:16px;">' +
+                '<div>' +
+                  '<h3 style="margin:0;color:#1B4332;font-size:19px;text-transform:uppercase;letter-spacing:0.8px;">Invois Rasmi Jualan</h3>' +
+                  '<div style="font-size:10.5px;color:#555;margin-top:3px;">FARM @ ATOK JOE &ndash; LIVESTOCK PRO 2027</div>' +
+                '</div>' +
+                '<div style="text-align:right;font-size:11px;line-height:1.6;">' +
+                  '<div><b>No. Invois:</b> ' + escapeAttr(invNo) + '</div>' +
+                  '<div><b>Tarikh:</b> ' + window.formatDateDDMMYYYY(s.date) + '</div>' +
+                  '<div><b>Status:</b> <span style="color:#047857;font-weight:bold;border:1px solid #047857;padding:1px 6px;border-radius:4px;font-size:9.5px;">LUNAS / DIJUAL</span></div>' +
+                '</div>' +
               '</div>' +
-              '<div style="text-align:right;font-size:10.5px;">' +
-                '<div><b>No. Invois:</b> ' + escapeAttr(invNo) + '</div>' +
-                '<div><b>Tarikh:</b> ' + window.formatDateDDMMYYYY(s.date) + '</div>' +
-                '<div><b>Status:</b> <span style="color:#047857;font-weight:bold;">SELESAI / DIJUAL</span></div>' +
+              '<div style="display:flex;justify-content:space-between;gap:16px;margin-bottom:18px;font-size:11px;">' +
+                '<div style="width:48%;background:#F4F6F5;padding:10px 12px;border-radius:6px;border:1px solid #CBD5E1;">' +
+                  '<div style="font-weight:bold;color:#1B4332;margin-bottom:4px;text-transform:uppercase;font-size:10px;">Daripada (Penjual):</div>' +
+                  '<div style="font-size:12px;"><b>' + escapeAttr(s.seller || '-') + '</b></div>' +
+                  '<div style="font-size:10px;color:#555;margin-top:2px;">FARM @ ATOK JOE</div>' +
+                '</div>' +
+                '<div style="width:48%;background:#F4F6F5;padding:10px 12px;border-radius:6px;border:1px solid #CBD5E1;">' +
+                  '<div style="font-weight:bold;color:#1B4332;margin-bottom:4px;text-transform:uppercase;font-size:10px;">Kepada (Pembeli):</div>' +
+                  '<div style="font-size:12px;"><b>' + escapeAttr(s.buyer || '-') + '</b></div>' +
+                  (db.phones[s.buyer] ? '<div style="font-size:10px;color:#555;margin-top:2px;">Tel: ' + escapeAttr(db.phones[s.buyer]) + '</div>' : '') +
+                '</div>' +
+              '</div>' +
+              '<table style="width:100%;border-collapse:collapse;margin-bottom:16px;font-size:11px;">' +
+                '<thead><tr style="background:#1B4332;color:#fff;"><th style="padding:8px 10px;text-align:left;width:16%;">ID</th><th style="padding:8px 10px;text-align:left;width:49%;">Butiran Haiwan Ternakan</th><th style="padding:8px 10px;text-align:center;width:15%;">Kuantiti</th><th style="padding:8px 10px;text-align:right;width:20%;">Harga (RM)</th></tr></thead>' +
+                '<tbody>' +
+                  '<tr>' +
+                    '<td style="padding:10px;font-weight:bold;vertical-align:top;">' + escapeAttr(s.cattleId || '-') + '</td>' +
+                    '<td style="padding:10px;"><b>' + escapeAttr(c.name || c.calf || '-') + '</b><br><span style="color:#555;font-size:10px;">Baka: ' + escapeAttr(c.breed || '-') + ' | Jantina: ' + escapeAttr(c.gender || '-') + (c.color ? ' | Warna: ' + escapeAttr(c.color) : '') + ' | Umur: ' + escapeAttr(ageInfo(c.dob).text) + '</span></td>' +
+                    '<td style="padding:10px;text-align:center;vertical-align:top;">1 ekor</td>' +
+                    '<td style="padding:10px;text-align:right;font-weight:bold;vertical-align:top;">' + Number(s.price || 0).toFixed(2) + '</td>' +
+                  '</tr>' +
+                '</tbody>' +
+                '<tfoot>' +
+                  '<tr style="background:#FDF9EE;">' +
+                    '<td colspan="3" style="padding:10px;text-align:right;font-weight:bold;color:#1B4332;font-size:12.5px;">JUMLAH KESELURUHAN</td>' +
+                    '<td style="padding:10px;text-align:right;font-weight:bold;color:#1B4332;font-size:13px;">' + priceTxt + '</td>' +
+                  '</tr>' +
+                '</tfoot>' +
+              '</table>' +
+              '<div style="background:#F8FAFC;border:1px solid #CBD5E1;border-radius:6px;padding:10px 12px;font-size:10px;color:#334155;">' +
+                '<b>Nota &amp; Pengesahan:</b> Pembayaran penuh sebanyak <b>' + priceTxt + '</b> telah disahkan. Dokumen ini adalah resit dan invois rasmi bagi urusan jual beli ternakan yang telah dipersetujui.' +
               '</div>' +
             '</div>' +
-            '<div style="display:flex;justify-content:space-between;gap:16px;margin-bottom:14px;font-size:10.5px;">' +
-              '<div style="width:48%;background:#F4F6F5;padding:8px 10px;border-radius:6px;border:1px solid #E2E8E5;">' +
-                '<div style="font-weight:bold;color:#1B4332;margin-bottom:2px;">DARIPADA (PENJUAL):</div>' +
-                '<div><b>' + escapeAttr(s.seller || '-') + '</b></div>' +
-              '</div>' +
-              '<div style="width:48%;background:#F4F6F5;padding:8px 10px;border-radius:6px;border:1px solid #E2E8E5;">' +
-                '<div style="font-weight:bold;color:#1B4332;margin-bottom:2px;">KEPADA (PEMBELI):</div>' +
-                '<div><b>' + escapeAttr(s.buyer || '-') + '</b></div>' +
-                (db.phones[s.buyer] ? '<div>Tel: ' + escapeAttr(db.phones[s.buyer]) + '</div>' : '') +
-              '</div>' +
-            '</div>' +
-            '<table style="width:100%;border-collapse:collapse;margin-bottom:12px;font-size:10.5px;">' +
-              '<thead><tr style="background:#1B4332;color:#fff;"><th style="padding:6px 8px;text-align:left;">ID</th><th style="padding:6px 8px;text-align:left;">Butiran Haiwan Ternakan</th><th style="padding:6px 8px;text-align:center;">Kuantiti</th><th style="padding:6px 8px;text-align:right;">Harga (RM)</th></tr></thead>' +
-              '<tbody>' +
+            '<div>' +
+              '<table style="width:100%;border-collapse:collapse;margin-top:20px;table-layout:fixed;">' +
                 '<tr>' +
-                  '<td style="padding:8px;font-weight:bold;">' + escapeAttr(s.cattleId || '-') + '</td>' +
-                  '<td style="padding:8px;"><b>' + escapeAttr(c.name || c.calf || '-') + '</b><br><span style="color:#555;font-size:9.5px;">Baka: ' + escapeAttr(c.breed || '-') + ' | Jantina: ' + escapeAttr(c.gender || '-') + (c.color ? ' | Warna: ' + escapeAttr(c.color) : '') + '</span></td>' +
-                  '<td style="padding:8px;text-align:center;">1 ekor</td>' +
-                  '<td style="padding:8px;text-align:right;font-weight:bold;">' + Number(s.price || 0).toFixed(2) + '</td>' +
+                  '<td style="width:33.3%;text-align:center;vertical-align:bottom;border:1px solid #CBD5E1;padding:10px;">' +
+                    '<div style="font-size:10px;font-weight:bold;color:#1B4332;margin-bottom:6px;">DITERIMA OLEH (PENJUAL)</div>' +
+                    (s.sigS ? '<img src="' + s.sigS + '" style="height:64px;max-width:100%;object-fit:contain;margin:0 auto 6px;display:block;" />' : '<div style="height:64px;"></div>') +
+                    '<div style="border-top:1px solid #334155;padding-top:4px;font-size:10px;font-weight:bold;">' + escapeAttr(s.seller || '-') + '</div>' +
+                  '</td>' +
+                  '<td style="width:33.3%;text-align:center;vertical-align:bottom;border:1px solid #CBD5E1;padding:10px;">' +
+                    '<div style="font-size:10px;font-weight:bold;color:#1B4332;margin-bottom:6px;">DISAHKAN OLEH (PEMBELI)</div>' +
+                    (s.sigB ? '<img src="' + s.sigB + '" style="height:64px;max-width:100%;object-fit:contain;margin:0 auto 6px;display:block;" />' : '<div style="height:64px;"></div>') +
+                    '<div style="border-top:1px solid #334155;padding-top:4px;font-size:10px;font-weight:bold;">' + escapeAttr(s.buyer || '-') + '</div>' +
+                  '</td>' +
+                  '<td style="width:33.3%;text-align:center;vertical-align:bottom;border:1px solid #CBD5E1;padding:10px;">' +
+                    '<div style="font-size:10px;font-weight:bold;color:#1B4332;margin-bottom:6px;">SAKSI TRANSAKSI</div>' +
+                    (s.sigW ? '<img src="' + s.sigW + '" style="height:64px;max-width:100%;object-fit:contain;margin:0 auto 6px;display:block;" />' : '<div style="height:64px;"></div>') +
+                    '<div style="border-top:1px solid #334155;padding-top:4px;font-size:10px;font-weight:bold;">Saksi Rasmi</div>' +
+                  '</td>' +
                 '</tr>' +
-              '</tbody>' +
-              '<tfoot>' +
-                '<tr style="background:#FDF9EE;">' +
-                  '<td colspan="3" style="padding:8px;text-align:right;font-weight:bold;color:#1B4332;font-size:12px;">JUMLAH BESAR</td>' +
-                  '<td style="padding:8px;text-align:right;font-weight:bold;color:#1B4332;font-size:12px;">' + priceTxt + '</td>' +
-                '</tr>' +
-              '</tfoot>' +
-            '</table>' +
-            '<p style="font-size:9.5px;color:#555;margin:14px 0 0;text-align:center;border-top:1px dashed #CBD5E1;padding-top:8px;">Invois ini dijana secara automatik oleh sistem <b>FARM @ ATOK JOE – LIVESTOCK PRO 2027</b>.<br>Terima kasih atas kepercayaan dan urusan jual beli anda.</p>' +
+              '</table>' +
+              '<p style="font-size:9.5px;color:#555;margin:12px 0 0;text-align:center;border-top:1px dashed #CBD5E1;padding-top:8px;">Invois rasmi ini dijana oleh sistem <b>FARM @ ATOK JOE &ndash; LIVESTOCK PRO 2027</b>. Terima kasih atas kepercayaan dan urusan jual beli anda.</p>' +
+            '</div>' +
           '</div>';
-        printDoc('Invois Jualan - ' + invNo, html, 'portrait');
+        printDoc('Invois Jualan Rasmi - ' + invNo, html, 'portrait');
       };
 
       window.deleteSale = function (i) {
@@ -1482,54 +1668,59 @@
         var refNo = 'JB-' + String(s.cattleId || '').replace(/[^A-Za-z0-9]/g, '') + '-' + String(i + 1).padStart(3, '0');
         var priceTxt = 'RM ' + Number(s.price || 0).toFixed(2);
         var html =
-          '<div style="border:1.5px solid #1B4332;padding:14px 16px;border-radius:8px;font-size:11px;line-height:1.5;color:#1F2937;">' +
-            '<div style="text-align:center;margin-bottom:10px;border-bottom:1px solid #CBD5E1;padding-bottom:8px;">' +
-              '<h3 style="margin:0;color:#1B4332;font-size:15px;letter-spacing:0.5px;text-transform:uppercase;">Surat Perjanjian &amp; Akad Jual Beli Lembu</h3>' +
-              '<p style="margin:3px 0 0;font-size:10px;color:#555;">No. Rujukan: <b>' + escapeAttr(refNo) + '</b> &nbsp;|&nbsp; Tarikh Perjanjian: <b>' + window.formatDateDDMMYYYY(s.date) + '</b></p>' +
+          '<div style="border:2px solid #1B4332;padding:18px 22px;border-radius:8px;font-size:11px;line-height:1.55;color:#1F2937;background:#fff;box-sizing:border-box;min-height:252mm;display:flex;flex-direction:column;justify-content:space-between;">' +
+            '<div>' +
+              '<div style="text-align:center;margin-bottom:12px;border-bottom:2px solid #D4AF37;padding-bottom:10px;">' +
+                '<h3 style="margin:0;color:#1B4332;font-size:17px;letter-spacing:0.6px;text-transform:uppercase;">Surat Perjanjian &amp; Akad Jual Beli Lembu</h3>' +
+                '<p style="margin:4px 0 0;font-size:10.5px;color:#555;">No. Rujukan Rasmi: <b>' + escapeAttr(refNo) + '</b> &nbsp;|&nbsp; Tarikh Perjanjian: <b>' + window.formatDateDDMMYYYY(s.date) + '</b></p>' +
+              '</div>' +
+              '<p style="margin:0 0 12px;text-align:justify;">Bahawasanya surat perjanjian rasmi ini dimeterai pada tarikh <b>' + window.formatDateDDMMYYYY(s.date) + '</b> di antara <b>' + escapeAttr(s.seller || '-') + '</b> (selepas ini disebut sebagai <b>&ldquo;PENJUAL&rdquo;</b>) dan <b>' + escapeAttr(s.buyer || '-') + '</b> (selepas ini disebut sebagai <b>&ldquo;PEMBELI&rdquo;</b>).</p>' +
+              '<table style="width:100%;border-collapse:collapse;margin-bottom:14px;font-size:10.5px;">' +
+                '<thead><tr style="background:#1B4332;color:#fff;"><th colspan="4" style="padding:6px 10px;border:1px solid #1B4332;text-transform:uppercase;">Butiran Haiwan Ternakan Yang Dijual Beli</th></tr></thead>' +
+                '<tbody>' +
+                  '<tr><td style="width:20%;font-weight:bold;background:#F4F6F5;padding:6px 8px;">ID / Bil</td><td style="width:30%;padding:6px 8px;">' + escapeAttr(s.cattleId || '-') + '</td><td style="width:20%;font-weight:bold;background:#F4F6F5;padding:6px 8px;">Nama Lembu</td><td style="width:30%;padding:6px 8px;">' + escapeAttr(c.name || c.calf || '-') + '</td></tr>' +
+                  '<tr><td style="font-weight:bold;background:#F4F6F5;padding:6px 8px;">Baka</td><td style="padding:6px 8px;">' + escapeAttr(c.breed || '-') + '</td><td style="font-weight:bold;background:#F4F6F5;padding:6px 8px;">Jantina</td><td style="padding:6px 8px;">' + escapeAttr(c.gender || '-') + '</td></tr>' +
+                  '<tr><td style="font-weight:bold;background:#F4F6F5;padding:6px 8px;">Warna</td><td style="padding:6px 8px;">' + escapeAttr(c.color || '-') + '</td><td style="font-weight:bold;background:#F4F6F5;padding:6px 8px;">Umur</td><td style="padding:6px 8px;">' + escapeAttr(ageInfo(c.dob).text) + '</td></tr>' +
+                  '<tr><td style="font-weight:bold;background:#F4F6F5;padding:6px 8px;">Penjual</td><td style="padding:6px 8px;">' + escapeAttr(s.seller || '-') + '</td><td style="font-weight:bold;background:#F4F6F5;padding:6px 8px;">Harga Jualan</td><td style="font-weight:bold;color:#1B4332;font-size:12.5px;padding:6px 8px;">' + priceTxt + '</td></tr>' +
+                '</tbody>' +
+              '</table>' +
+              '<div style="margin-bottom:14px;">' +
+                '<div style="font-weight:bold;color:#1B4332;margin-bottom:4px;text-transform:uppercase;font-size:10.5px;">Terma &amp; Syarat Perjanjian:</div>' +
+                '<ol style="margin:0;padding-left:20px;font-size:10.5px;line-height:1.6;">' +
+                  '<li>Penjual mengesahkan bahawa lembu tersebut adalah hak milik sah penjual dan bebas daripada sebarang tuntutan pihak ketiga atau hutang.</li>' +
+                  '<li>Pembeli telah memeriksa keadaan fizikal serta kesihatan lembu tersebut dan bersetuju membelinya dalam keadaan sedia ada (<i>as-is where-is basis</i>).</li>' +
+                  '<li>Setelah bayaran penuh sebanyak <b>' + priceTxt + '</b> dijelaskan dan serahan dilakukan, hak milik serta segala risiko terhadap lembu tersebut berpindah sepenuhnya kepada Pembeli.</li>' +
+                  '<li>Kedua-dua pihak bersetuju menyelesaikan segala urusan dengan baik dan surat ini menjadi bukti sah transaksi di hadapan saksi.</li>' +
+                '</ol>' +
+              '</div>' +
+              '<div style="background:#FDF9EE;border:1.5px solid #D4AF37;border-radius:6px;padding:10px 14px;margin-bottom:14px;font-size:10.5px;">' +
+                '<div style="font-weight:bold;color:#1B4332;margin-bottom:5px;text-transform:uppercase;">Akad Jual Beli (Ijab &amp; Qabul Secara Islam)</div>' +
+                '<p style="margin:0 0 6px;"><b>Ijab (Penjual):</b> &ldquo;Saya, <b>' + escapeAttr(s.seller || '................') + '</b>, dengan ini menjual lembu bernombor ID <b>' + escapeAttr(s.cattleId || '-') + '</b> (' + escapeAttr(c.name || c.calf || '-') + ') ini kepada <b>' + escapeAttr(s.buyer || '................') + '</b> dengan harga <b>' + priceTxt + '</b> tunai.&rdquo;</p>' +
+                '<p style="margin:0;"><b>Qabul (Pembeli):</b> &ldquo;Saya, <b>' + escapeAttr(s.buyer || '................') + '</b>, menerima dan bersetuju membeli lembu tersebut dengan harga <b>' + priceTxt + '</b> tunai dengan kerelaan hati saya.&rdquo;</p>' +
+              '</div>' +
             '</div>' +
-            '<p style="margin:0 0 8px;">Bahawasanya surat perjanjian ini dimeterai pada tarikh <b>' + window.formatDateDDMMYYYY(s.date) + '</b> di antara <b>' + escapeAttr(s.seller || '-') + '</b> (selepas ini disebut sebagai <b>&ldquo;PENJUAL&rdquo;</b>) dan <b>' + escapeAttr(s.buyer || '-') + '</b> (selepas ini disebut sebagai <b>&ldquo;PEMBELI&rdquo;</b>).</p>' +
-            '<table style="width:100%;border-collapse:collapse;margin-bottom:10px;font-size:10.5px;">' +
-              '<thead><tr style="background:#1B4332;color:#fff;"><th colspan="4" style="padding:5px 8px;border:1px solid #1B4332;">Butiran Haiwan Ternakan Yang Dijual Beli</th></tr></thead>' +
-              '<tbody>' +
-                '<tr><td style="width:20%;font-weight:bold;background:#F4F6F5;">ID / Bil</td><td style="width:30%;">' + escapeAttr(s.cattleId || '-') + '</td><td style="width:20%;font-weight:bold;background:#F4F6F5;">Nama Lembu</td><td style="width:30%;">' + escapeAttr(c.name || c.calf || '-') + '</td></tr>' +
-                '<tr><td style="font-weight:bold;background:#F4F6F5;">Baka</td><td>' + escapeAttr(c.breed || '-') + '</td><td style="font-weight:bold;background:#F4F6F5;">Jantina</td><td>' + escapeAttr(c.gender || '-') + '</td></tr>' +
-                '<tr><td style="font-weight:bold;background:#F4F6F5;">Warna</td><td>' + escapeAttr(c.color || '-') + '</td><td style="font-weight:bold;background:#F4F6F5;">Umur</td><td>' + escapeAttr(ageInfo(c.dob).text) + '</td></tr>' +
-                '<tr><td style="font-weight:bold;background:#F4F6F5;">Penjual</td><td>' + escapeAttr(s.seller || '-') + '</td><td style="font-weight:bold;background:#F4F6F5;">Harga Jualan</td><td style="font-weight:bold;color:#1B4332;font-size:12px;">' + priceTxt + '</td></tr>' +
-              '</tbody>' +
-            '</table>' +
-            '<div style="margin-bottom:10px;">' +
-              '<div style="font-weight:bold;color:#1B4332;margin-bottom:3px;">Terma &amp; Syarat Perjanjian:</div>' +
-              '<ol style="margin:0;padding-left:18px;font-size:10px;">' +
-                '<li>Penjual mengesahkan bahawa lembu tersebut adalah hak milik sah penjual dan bebas daripada sebarang tuntutan pihak ketiga atau hutang.</li>' +
-                '<li>Pembeli telah memeriksa keadaan fizikal serta kesihatan lembu tersebut dan bersetuju membelinya dalam keadaan sedia ada (<i>as-is where-is basis</i>).</li>' +
-                '<li>Setelah bayaran penuh sebanyak <b>' + priceTxt + '</b> dijelaskan dan serahan dilakukan, hak milik serta segala risiko terhadap lembu tersebut berpindah sepenuhnya kepada Pembeli.</li>' +
-                '<li>Kedua-dua pihak bersetuju menyelesaikan segala urusan dengan baik dan surat ini menjadi bukti sah transaksi di hadapan saksi.</li>' +
-              '</ol>' +
+            '<div>' +
+              '<table style="width:100%;border-collapse:collapse;margin-top:10px;table-layout:fixed;">' +
+                '<tr>' +
+                  '<td style="width:33.3%;text-align:center;vertical-align:bottom;border:1px solid #CBD5E1;padding:10px;">' +
+                    '<div style="font-size:10px;font-weight:bold;color:#1B4332;margin-bottom:6px;">TANDATANGAN PENJUAL</div>' +
+                    (s.sigS ? '<img src="' + s.sigS + '" style="height:64px;max-width:100%;object-fit:contain;margin:0 auto 6px;display:block;" />' : '<div style="height:64px;"></div>') +
+                    '<div style="border-top:1px solid #334155;padding-top:4px;font-size:10px;font-weight:bold;">' + escapeAttr(s.seller || '-') + '</div>' +
+                  '</td>' +
+                  '<td style="width:33.3%;text-align:center;vertical-align:bottom;border:1px solid #CBD5E1;padding:10px;">' +
+                    '<div style="font-size:10px;font-weight:bold;color:#1B4332;margin-bottom:6px;">TANDATANGAN PEMBELI</div>' +
+                    (s.sigB ? '<img src="' + s.sigB + '" style="height:64px;max-width:100%;object-fit:contain;margin:0 auto 6px;display:block;" />' : '<div style="height:64px;"></div>') +
+                    '<div style="border-top:1px solid #334155;padding-top:4px;font-size:10px;font-weight:bold;">' + escapeAttr(s.buyer || '-') + '</div>' +
+                  '</td>' +
+                  '<td style="width:33.3%;text-align:center;vertical-align:bottom;border:1px solid #CBD5E1;padding:10px;">' +
+                    '<div style="font-size:10px;font-weight:bold;color:#1B4332;margin-bottom:6px;">TANDATANGAN SAKSI</div>' +
+                    (s.sigW ? '<img src="' + s.sigW + '" style="height:64px;max-width:100%;object-fit:contain;margin:0 auto 6px;display:block;" />' : '<div style="height:64px;"></div>') +
+                    '<div style="border-top:1px solid #334155;padding-top:4px;font-size:10px;font-weight:bold;">Saksi Transaksi</div>' +
+                  '</td>' +
+                '</tr>' +
+              '</table>' +
+              '<p style="font-size:9.5px;color:#555;margin:10px 0 0;text-align:center;">Dokumen rasmi dijana oleh <b>FARM @ ATOK JOE &ndash; LIVESTOCK PRO 2027</b>. Simpan sebagai rekod PDF/cetak untuk rujukan bersama.</p>' +
             '</div>' +
-            '<div style="background:#FDF9EE;border:1px solid #D4AF37;border-radius:6px;padding:8px 12px;margin-bottom:12px;font-size:10.5px;">' +
-              '<div style="font-weight:bold;color:#1B4332;margin-bottom:4px;text-transform:uppercase;">Akad Jual Beli (Ijab &amp; Qabul)</div>' +
-              '<p style="margin:0 0 4px;"><b>Ijab (Penjual):</b> &ldquo;Saya, <b>' + escapeAttr(s.seller || '................') + '</b>, dengan ini menjual lembu bernombor ID <b>' + escapeAttr(s.cattleId || '-') + '</b> (' + escapeAttr(c.name || c.calf || '-') + ') ini kepada <b>' + escapeAttr(s.buyer || '................') + '</b> dengan harga <b>' + priceTxt + '</b> tunai.&rdquo;</p>' +
-              '<p style="margin:0;"><b>Qabul (Pembeli):</b> &ldquo;Saya, <b>' + escapeAttr(s.buyer || '................') + '</b>, menerima dan bersetuju membeli lembu tersebut dengan harga <b>' + priceTxt + '</b> tunai dengan kerelaan hati saya.&rdquo;</p>' +
-            '</div>' +
-            '<table style="width:100%;border-collapse:collapse;margin-top:8px;table-layout:fixed;">' +
-              '<tr>' +
-                '<td style="width:33.3%;text-align:center;vertical-align:bottom;border:1px solid #CBD5E1;padding:8px;">' +
-                  '<div style="font-size:10px;font-weight:bold;color:#1B4332;margin-bottom:4px;">TANDATANGAN PENJUAL</div>' +
-                  (s.sigS ? '<img src="' + s.sigS + '" style="height:56px;max-width:100%;object-fit:contain;margin:0 auto 4px;display:block;" />' : '<div style="height:56px;"></div>') +
-                  '<div style="border-top:1px solid #334155;padding-top:3px;font-size:10px;font-weight:bold;">' + escapeAttr(s.seller || '-') + '</div>' +
-                '</td>' +
-                '<td style="width:33.3%;text-align:center;vertical-align:bottom;border:1px solid #CBD5E1;padding:8px;">' +
-                  '<div style="font-size:10px;font-weight:bold;color:#1B4332;margin-bottom:4px;">TANDATANGAN PEMBELI</div>' +
-                  (s.sigB ? '<img src="' + s.sigB + '" style="height:56px;max-width:100%;object-fit:contain;margin:0 auto 4px;display:block;" />' : '<div style="height:56px;"></div>') +
-                  '<div style="border-top:1px solid #334155;padding-top:3px;font-size:10px;font-weight:bold;">' + escapeAttr(s.buyer || '-') + '</div>' +
-                '</td>' +
-                '<td style="width:33.3%;text-align:center;vertical-align:bottom;border:1px solid #CBD5E1;padding:8px;">' +
-                  '<div style="font-size:10px;font-weight:bold;color:#1B4332;margin-bottom:4px;">TANDATANGAN SAKSI</div>' +
-                  (s.sigW ? '<img src="' + s.sigW + '" style="height:56px;max-width:100%;object-fit:contain;margin:0 auto 4px;display:block;" />' : '<div style="height:56px;"></div>') +
-                  '<div style="border-top:1px solid #334155;padding-top:3px;font-size:10px;font-weight:bold;">Saksi Transaksi</div>' +
-                '</td>' +
-              '</tr>' +
-            '</table>' +
           '</div>';
         printDoc('Surat Perjanjian & Akad Jual Beli Lembu - ' + refNo, html, 'portrait');
       };
